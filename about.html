@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About & Contact — Triera Ads</title>
+  <meta name="description" content="Learn about Triera Ads in 1st Settlement, Cairo, and our Three-Arc identity philosophy.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .about-hero-img {
+      width: 100%;
+      height: 22rem;
+      object-fit: cover;
+      border-radius: var(--radius, 0.75rem);
+      margin: 2rem 0;
+      box-shadow: 0 12px 32px rgba(27, 54, 93, 0.12);
+    }
+    .social-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .social-link-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm, 0.45rem);
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
+    }
+    .social-link-badge:hover {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+    .social-link-badge svg,
+    .social-link-badge img {
+      width: 1.2rem;
+      height: 1.2rem;
+      object-fit: contain;
+      fill: currentColor;
+    }
+    .chatbot-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .chatbot-card h2 {
+      font-size: 1.45rem;
+      color: var(--navy);
+      margin-bottom: 0.25rem;
+    }
+    .chat-box {
+      width: 100%;
+      height: 360px;
+      border: 1px solid var(--line);
+      border-radius: 0.6rem;
+      background: var(--bg);
+      margin-top: 1rem;
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .chat-message {
+      max-width: 82%;
+      padding: 0.75rem 1rem;
+      border-radius: 0.55rem;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .chat-message.bot {
+      background: var(--gold-soft);
+      color: var(--navy);
+      align-self: flex-start;
+      border-bottom-left-radius: 0.15rem;
+    }
+    .chat-message.user {
+      background: var(--navy);
+      color: #FFFFFF;
+      align-self: flex-end;
+      border-bottom-right-radius: 0.15rem;
+    }
+    .chat-input-area {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .chat-input-area input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.45rem;
+      outline: none;
+      font-size: 0.95rem;
+    }
+    .chat-input-area input:focus {
+      border-color: var(--navy);
+    }
+    .chat-input-area button {
+      padding: 0 1.25rem;
+      background: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 0.45rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <header class="header">
+    <div class="header__inner">
+      <a href="index.html" class="logo" aria-label="Triera Ads Home">
+        <div class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M3 18 C3 9, 21 9, 21 18" stroke="#C59B5F"/>
+            <path d="M6 18 C6 12, 18 12, 18 18" stroke="#FFFFFF"/>
+            <path d="M9 18 C9 15, 15 15, 15 18" stroke="#93C5FD"/>
+          </svg>
+        </div>
+        <div>Triera Ads <span>From Concept to Screen</span></div>
+      </a>
+
+      <nav class="nav" aria-label="Main Navigation">
+        <a href="index.html">Home</a>
+        <a href="blog.html">Blog</a>
+        <a href="articles.html">Insights</a>
+        <a href="about.html" class="is-active">About & Contact</a>
+      </nav>
+
+      <div class="header__actions">
+        <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-overlay" id="navOverlay"></div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile Navigation">
+    <a href="index.html">Home</a>
+    <a href="blog.html">Blog</a>
+    <a href="articles.html">Insights</a>
+    <a href="about.html" class="is-active">About & Contact</a>
+  </nav>
+
+  <main id="main" class="section">
+    <div class="container">
+      <header class="page-hero">
+        <span class="badge">Three Arcs • Concept to Screen</span>
+        <h1>Authentic Identity Across Past, Present & Future.</h1>
+        <p>Triera Ads is a creative studio focused on AI Video Ads, Stories to Films, and Creative Content. Every ad or video for any organization authentically expresses its identity across three dimensions: Legacy of the Past, Power of the Present, and Vision of the Future.</p>
+      </header>
+
+      <img class="about-hero-img" src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=2000&q=85" alt="Triera Ads Studio">
+
+      <div class="benefits" style="margin-bottom: 3.5rem;">
+        <div class="benefit">
+          <div class="benefit__icon">1</div>
+          <div>
+            <h3>Legacy of the Past</h3>
+            <p>Honoring foundational history, roots, and authentic background.</p>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="benefit__icon">2</div>
+          <div>
+            <h3>Power of the Present</h3>
+            <p>Showcasing current capabilities, momentum, and present identity.</p>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="benefit__icon">3</div>
+          <div>
+            <h3>Vision of the Future</h3>
+            <p>Articulating strategic goals and forward vision for the screen.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid--2" style="align-items: start;">
+        <div class="info-card">
+          <h2>Contact Triera Ads</h2>
+          <p class="muted" style="margin: 0.5rem 0 1.5rem;">Reach out for creative collaborations, video showcases, or inquiries.</p>
+
+          <ul class="benefits-list" style="margin-bottom: 2rem;">
+            <li><strong>Email:</strong> adstriera@gmail.com</li>
+            <li><strong>Handle:</strong> @trieraads</li>
+            <li><strong>Location:</strong> 1st Settlement, Cairo, Egypt</li>
+            <li><strong>Focus:</strong> AI Video Ads • Stories to Films • Creative Content</li>
+          </ul>
+
+          <h3>Channels</h3>
+          <div class="social-links-row" id="aboutSocialLinks"></div>
+        </div>
+
+        <div class="chatbot-card">
+          <h2>Assistant</h2>
+          <p class="muted">Triera Ads chat assistant</p>
+
+          <div class="chat-box" id="chatBox">
+            <div class="chat-message bot">مرحبا بك في Triera Ads، كيف يمكننا مساعدتك اليوم؟</div>
+          </div>
+
+          <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="اكتب استفسارك هنا...">
+            <button type="button" id="sendBtn">إرسال</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <h3>Triera Ads</h3>
+          <p>From Concept to Screen • AI Video Ads • Stories to Films • Creative Content.</p>
+          <div class="footer__social"></div>
+        </div>
+
+        <div>
+          <h3>Navigation</h3>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="articles.html">Insights</a></li>
+            <li><a href="about.html">About & Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Contact</h3>
+          <ul>
+            <li>1st Settlement, Cairo, Egypt</li>
+            <li>adstriera@gmail.com</li>
+            <li>@trieraads</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__copy">
+        <p>© 2026 Triera Ads. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function renderAboutSocialBadges() {
+      const container = document.getElementById("aboutSocialLinks");
+      if (!container || typeof getSocialChannels !== "function") return;
+      const active = getSocialChannels().filter((c) => c.active !== false);
+      container.innerHTML = active
+        .map(
+          (ch) => `
+          <a href="${ch.url}" target="_blank" rel="noopener" class="social-link-badge">
+            ${renderSocialIconHTML(ch)}
+            <span>${ch.name}</span>
+          </a>`
+        )
+        .join("");
+    }
+
+    function appendMessage(text, sender) {
+      const chatBox = document.getElementById("chatBox");
+      const msgDiv = document.createElement("div");
+      const msgId = "msg-" + Date.now() + "-" + Math.random().toString(36).substring(2, 5);
+      msgDiv.id = msgId;
+      msgDiv.className = `chat-message ${sender}`;
+      msgDiv.textContent = text;
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return msgId;
+    }
+
+    async function handleSendMessage() {
+      const chatInput = document.getElementById("chatInput");
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      appendMessage(text, "user");
+      chatInput.value = "";
+
+      const loadingId = appendMessage("جارٍ صياغة الرد...", "bot");
+      const webhookUrl = "https://n8n.3wda.cloud/webhook/05420b03-a672-46ca-bf2c-fff43a71ba7e";
+
+      try {
+        const response = await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, chatInput: text, brand: "Triera Ads" })
+        });
+        const data = await response.json();
+        const loadingElement = document.getElementById(loadingId);
+        if (loadingElement) loadingElement.remove();
+        const botReply =
+          data.output ||
+          data.message ||
+          data.text ||
+          data.response ||
+          (Array.isArray(data) ? data[0].output : null) ||
+          "مرحبا بك في Triera Ads، كيف يمكننا مساعدتك اليوم؟";
+        appendMessage(botReply, "bot");
+      } catch (error) {
+        const loadingElement = document.getElementById(loadingId);
+        if (loadingElement) loadingElement.remove();
+        appendMessage("مرحبا بك في Triera Ads، كيف يمكننا مساعدتك اليوم؟", "bot");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderAboutSocialBadges();
+      const sendBtn = document.getElementById("sendBtn");
+      const chatInput = document.getElementById("chatInput");
+      if (sendBtn) sendBtn.addEventListener("click", handleSendMessage);
+      if (chatInput) {
+        chatInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleSendMessage();
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

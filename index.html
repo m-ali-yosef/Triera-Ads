@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Triera Ads — From Concept to Screen</title>
+  <meta name="description" content="Triera Ads: From Concept to Screen. AI Video Ads, Stories to Films, and Creative Content.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .hero {
+      padding: 1.5rem 0 2.25rem;
+    }
+    .hero__slider {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius, 0.75rem);
+      min-height: 27rem;
+      height: 27rem;
+      background: #1B365D;
+      box-shadow: 0 16px 36px rgba(27, 54, 93, 0.14);
+    }
+    @media (min-width: 720px) {
+      .hero__slider {
+        min-height: 31rem;
+        height: 31rem;
+      }
+    }
+    .hero__slide {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      background-position: center !important;
+      background-size: cover !important;
+      background-repeat: no-repeat !important;
+      display: flex !important;
+      align-items: flex-end !important;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease-in-out, visibility 0.8s ease-in-out;
+      z-index: 1;
+    }
+    .hero__slide.is-active {
+      opacity: 1 !important;
+      visibility: visible !important;
+      z-index: 2 !important;
+    }
+    .hero__slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(18, 37, 64, 0.95) 12%,
+        rgba(27, 54, 93, 0.62) 60%,
+        rgba(27, 54, 93, 0.30)
+      );
+      z-index: 1;
+    }
+    .hero__content {
+      position: relative;
+      z-index: 3;
+      padding: 2.5rem 2rem;
+      color: #FFFFFF;
+      max-width: 44rem;
+    }
+    .hero__content h1 {
+      color: #FFFFFF;
+      font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+      margin-bottom: 0.7rem;
+    }
+    .hero__content p {
+      color: #E2E8F0;
+      margin-bottom: 1.3rem;
+      font-size: 1rem;
+    }
+    .slider-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 2.8rem;
+      height: 2.8rem;
+      border-radius: 50%;
+      background: rgba(18, 37, 64, 0.65);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .slider-arrow:hover {
+      background: #1B365D;
+      border-color: #C59B5F;
+      transform: translateY(-50%) scale(1.08);
+    }
+    .slider-arrow--prev { left: 1.25rem; }
+    .slider-arrow--next { right: 1.25rem; }
+    .slider-dots {
+      position: absolute;
+      bottom: 1.5rem;
+      right: 2rem;
+      z-index: 10;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .slider-dot {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      border: 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      padding: 0;
+    }
+    .slider-dot.is-active {
+      width: 2rem;
+      background: #C59B5F;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <header class="header">
+    <div class="header__inner">
+      <a href="index.html" class="logo" aria-label="Triera Ads Home">
+        <div class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M3 18 C3 9, 21 9, 21 18" stroke="#C59B5F"/>
+            <path d="M6 18 C6 12, 18 12, 18 18" stroke="#FFFFFF"/>
+            <path d="M9 18 C9 15, 15 15, 15 18" stroke="#93C5FD"/>
+          </svg>
+        </div>
+        <div>Triera Ads <span>From Concept to Screen</span></div>
+      </a>
+
+      <nav class="nav" aria-label="Main Navigation">
+        <a href="index.html" class="is-active">Home</a>
+        <a href="blog.html">Blog</a>
+        <a href="articles.html">Insights</a>
+        <a href="about.html">About & Contact</a>
+      </nav>
+
+      <div class="header__actions">
+        <button type="button" class="btn btn--primary btn--sm" data-open-brief>Start Project</button>
+
+        <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-overlay" id="navOverlay"></div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile Navigation">
+    <a href="index.html" class="is-active">Home</a>
+    <a href="blog.html">Blog</a>
+    <a href="articles.html">Insights</a>
+    <a href="about.html">About & Contact</a>
+  </nav>
+
+  <main id="main">
+    <!-- Hero Slider -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero__slider" id="heroSlider" aria-label="Featured Highlights">
+          <div class="hero__slide is-active" style="background-image: url('https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1600&q=80');">
+            <div class="hero__content">
+              <span class="eyebrow">Triera Ads</span>
+              <h1>From Concept to Screen.</h1>
+              <p>AI Video Ads, Stories to Films, and Creative Content designed to express an organization's Legacy, Present Power, and Future Vision.</p>
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="#videoShowcaseSection" class="btn btn--gold">Watch Videos</a>
+                <button type="button" class="btn btn--ghost" data-open-brief>Start Project</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero__slide" style="background-image: url('https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1600&q=80');">
+            <div class="hero__content">
+              <span class="eyebrow">Stories to Films</span>
+              <h1>Narratives Built for the Screen.</h1>
+              <p>Transforming stories and creative concepts into visual productions with cohesive pacing, tone, and identity.</p>
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="#videoShowcaseSection" class="btn btn--gold">Explore Videos</a>
+                <a href="blog.html" class="btn btn--ghost">Read Blog</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero__slide hero__slide--camera" style="background-image: url('https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=1600&q=80');">
+            <div class="hero__slide-layout">
+              <div class="hero__content">
+                <span class="eyebrow">Three Arcs Identity</span>
+                <h1>Past Legacy. Present Power. Future Vision.</h1>
+                <p>Every frame honors roots, reflects current strength, and points clearly toward strategic goals ahead.</p>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                  <button type="button" class="btn btn--gold" data-open-brief>Start Project</button>
+                  <a href="about.html" class="btn btn--ghost">About & Contact</a>
+                </div>
+              </div>
+
+              <div class="hero__visual" aria-hidden="true">
+                <svg class="hero__camera-svg" viewBox="0 0 360 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="20" y="18" width="320" height="214" rx="22" fill="rgba(18, 37, 64, 0.78)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="1.5"/>
+                  <rect x="44" y="34" width="272" height="16" rx="5" fill="rgba(255, 255, 255, 0.08)"/>
+                  <rect x="60" y="38" width="14" height="8" rx="2" fill="#C59B5F"/>
+                  <rect x="92" y="38" width="14" height="8" rx="2" fill="#93C5FD"/>
+                  <rect x="124" y="38" width="14" height="8" rx="2" fill="#FFFFFF"/>
+                  <rect x="156" y="38" width="14" height="8" rx="2" fill="#C59B5F"/>
+                  <rect x="188" y="38" width="14" height="8" rx="2" fill="#93C5FD"/>
+                  <rect x="220" y="38" width="14" height="8" rx="2" fill="#FFFFFF"/>
+                  <rect x="252" y="38" width="14" height="8" rx="2" fill="#C59B5F"/>
+
+                  <rect x="64" y="76" width="166" height="106" rx="16" fill="#1B365D" stroke="#C59B5F" stroke-width="2.2"/>
+                  <path d="M230 92 L266 80 L266 176 L230 164 Z" fill="rgba(27, 54, 93, 0.9)" stroke="#93C5FD" stroke-width="2" stroke-linejoin="round"/>
+                  <line x1="276" y1="90" x2="296" y2="84" stroke="#C59B5F" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="278" y1="128" x2="306" y2="128" stroke="#93C5FD" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="276" y1="166" x2="296" y2="172" stroke="#C59B5F" stroke-width="2.2" stroke-linecap="round"/>
+
+                  <circle cx="147" cy="129" r="37" fill="#122540" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+                  <circle cx="147" cy="129" r="26" fill="#1B365D" stroke="#93C5FD" stroke-width="1.6" stroke-dasharray="6 4"/>
+                  <path d="M126 141 C126 119, 168 119, 168 141" stroke="#C59B5F" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M133 141 C133 127, 161 127, 161 141" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M140 141 C140 134, 154 134, 154 141" stroke="#93C5FD" stroke-width="2.2" stroke-linecap="round"/>
+
+                  <circle cx="88" cy="96" r="5" fill="#C59B5F"/>
+                  <rect x="102" y="92" width="44" height="8" rx="4" fill="rgba(255,255,255,0.16)"/>
+
+                  <rect x="44" y="200" width="272" height="10" rx="5" fill="rgba(255, 255, 255, 0.1)"/>
+                  <rect x="44" y="200" width="152" height="10" rx="5" fill="#C59B5F"/>
+                  <circle cx="196" cy="205" r="7" fill="#FFFFFF" stroke="#1B365D" stroke-width="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="slider-arrow slider-arrow--prev" id="slidePrev" aria-label="Previous slide">‹</button>
+          <button type="button" class="slider-arrow slider-arrow--next" id="slideNext" aria-label="Next slide">›</button>
+
+          <div class="slider-dots" id="sliderDots">
+            <button type="button" class="slider-dot is-active" data-slide="0" aria-label="Slide 1"></button>
+            <button type="button" class="slider-dot" data-slide="1" aria-label="Slide 2"></button>
+            <button type="button" class="slider-dot" data-slide="2" aria-label="Slide 3"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Video Showcase Section -->
+    <section class="section section--alt" id="videoShowcaseSection">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <span class="badge">Video Library</span>
+            <h2>Featured Videos</h2>
+            <p class="muted">Sorted newest to oldest by default. Filter by type or date range.</p>
+          </div>
+        </div>
+
+        <div class="video-filter-bar" aria-label="Video Filter Controls">
+          <div class="filter-field">
+            <label for="videoTypeFilter">Type</label>
+            <select id="videoTypeFilter">
+              <option value="all">All Types</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="videoDateFrom">From Date</label>
+            <input type="date" id="videoDateFrom">
+          </div>
+
+          <div class="filter-field">
+            <label for="videoDateTo">To Date</label>
+            <input type="date" id="videoDateTo">
+          </div>
+
+          <div>
+            <button type="button" class="btn btn--ghost btn--sm" id="videoFilterReset">Reset</button>
+          </div>
+        </div>
+
+        <div class="grid grid--3" id="landingVideosGrid"></div>
+
+        <div class="empty-state" id="landingVideosEmpty">
+          <p>No videos match the selected filter criteria.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Three Arcs Philosophy -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <span class="badge">Three Arcs Framework</span>
+            <h2>Legacy, Present, and Future</h2>
+            <p class="muted">Three visual dimensions guiding how Triera Ads presents any organization.</p>
+          </div>
+        </div>
+        <div class="benefits">
+          <div class="benefit">
+            <div class="benefit__icon">1</div>
+            <div>
+              <h3>Legacy of the Past</h3>
+              <p>Grounding every story in authentic roots, experience, and foundational history.</p>
+            </div>
+          </div>
+          <div class="benefit">
+            <div class="benefit__icon">2</div>
+            <div>
+              <h3>Power of the Present</h3>
+              <p>Highlighting active capabilities, present momentum, and real-world impact.</p>
+            </div>
+          </div>
+          <div class="benefit">
+            <div class="benefit__icon">3</div>
+            <div>
+              <h3>Vision of the Future</h3>
+              <p>Framing clear strategic goals and forward direction for audiences ahead.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blog & Insights -->
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <h2>Latest from the Blog</h2>
+            <p class="muted">Notes on creative direction, AI video, and visual storytelling.</p>
+          </div>
+          <a href="blog.html" class="btn btn--ghost btn--sm">All Posts</a>
+        </div>
+        <div class="grid grid--3" id="articlesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Start Project Brief Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Start Project" aria-hidden="true">
+    <div class="cart-drawer__head">
+      <h3>Start Project</h3>
+      <button type="button" class="icon-btn" id="closeCart" aria-label="Close drawer">✕</button>
+    </div>
+    <div class="cart-drawer__list">
+      <form id="briefQuickForm" style="display:grid; gap:0.85rem;">
+        <div>
+          <label for="briefName" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Name</label>
+          <input type="text" id="briefName" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);">
+        </div>
+        <div>
+          <label for="briefPhone" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Phone / WhatsApp</label>
+          <input type="tel" id="briefPhone" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);">
+        </div>
+        <div>
+          <label for="briefEmail" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Email</label>
+          <input type="email" id="briefEmail" placeholder="name@example.com" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);">
+        </div>
+        <div>
+          <label for="briefProductionType" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Production Type</label>
+          <select id="briefProductionType" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);"></select>
+        </div>
+        <div>
+          <label for="briefText" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Brief</label>
+          <textarea id="briefText" rows="3" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);"></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary">Send</button>
+        <p id="briefFormStatus" style="display:none; color:#065F46; font-weight:700; font-size:0.88rem;"></p>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <h3>Triera Ads</h3>
+          <p>From Concept to Screen • AI Video Ads • Stories to Films • Creative Content.</p>
+          <div class="footer__social"></div>
+        </div>
+
+        <div>
+          <h3>Navigation</h3>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="articles.html">Insights</a></li>
+            <li><a href="about.html">About & Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Contact</h3>
+          <ul>
+            <li>1st Settlement, Cairo, Egypt</li>
+            <li>adstriera@gmail.com</li>
+            <li>@trieraads</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__copy">
+        <p>© 2026 Triera Ads. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

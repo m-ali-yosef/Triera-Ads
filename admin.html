@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal — Triera Ads</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .login-gate {
+      min-height: calc(100vh - 11rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+    .login-card {
+      width: min(94vw, 430px);
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 2.15rem;
+      box-shadow: var(--shadow);
+    }
+    .login-card__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .login-card h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .login-error {
+      display: none;
+      background: #FEE2E2;
+      color: #991B1B;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrapper input {
+      padding-right: 2.75rem !important;
+    }
+    .toggle-password-btn {
+      position: absolute;
+      right: 0.55rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2rem;
+      height: 2rem;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+    .toggle-password-btn:hover {
+      color: var(--navy);
+      background: var(--bg-alt);
+    }
+    .admin-container { max-width: 1200px; margin: 2rem auto; padding: 0 1.25rem; }
+    .admin-tabs { display: flex; gap: 0.65rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); padding-bottom: 1rem; flex-wrap: wrap; }
+    .admin-tab { padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--line); font-weight: 700; cursor: pointer; transition: all 0.2s; color: var(--navy); }
+    .admin-tab.is-active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .admin-section { display: none; }
+    .admin-section.is-active { display: block; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+    .stat-card { background: #fff; padding: 1.4rem; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+    .stat-card h3 { font-size: 0.88rem; color: var(--ink-soft); margin-bottom: 0.45rem; }
+    .stat-card .number { font-size: 1.75rem; font-weight: 800; color: var(--navy); font-family: var(--font-heading); }
+    .admin-card { background: #fff; padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow-sm); margin-bottom: 1.75rem; }
+    .admin-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); margin-bottom: 2rem; }
+    .admin-table th, .admin-table td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid var(--line); font-size: 0.9rem; vertical-align: middle; }
+    .admin-table th { background: var(--bg-alt); font-weight: 700; color: var(--navy); }
+    .badge-status { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .status-new { background: #DBEAFE; color: #1E40AF; }
+    .status-under-progress { background: #FEF3C7; color: #92400E; }
+    .status-ended { background: #D1FAE5; color: #065F46; }
+    .status-active { background: #DBEAFE; color: #1E40AF; }
+    .status-hidden { background: #F1F5F9; color: #475569; }
+    .type-pill { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--gold-soft); color: var(--navy); padding: 0.35rem 0.8rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+    .type-pill button { background: none; border: 0; color: #B91C1C; font-weight: 800; cursor: pointer; font-size: 1rem; line-height: 1; }
+    .icon-preview-box { width: 2.35rem; height: 2.35rem; border-radius: 50%; background: var(--bg-alt); border: 1px solid var(--line); color: var(--navy); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+    .icon-preview-box svg, .icon-preview-box img { width: 1.45rem; height: 1.45rem; object-fit: contain; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(20, 30, 43, 0.55); display: none; align-items: center; justify-content: center; z-index: 100; }
+    .modal-overlay.is-open { display: flex; }
+    .modal-content { background: #fff; padding: 1.85rem; border-radius: var(--radius); width: min(92vw, 560px); max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow); }
+    .modal-group { margin-bottom: 0.95rem; }
+    .modal-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.3rem; color: var(--navy); }
+    .modal-group input, .modal-group textarea, .modal-group select { width: 100%; padding: 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; }
+    .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.35rem; }
+    .detail-meta { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; font-size: 0.92rem; display: grid; gap: 0.45rem; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header__inner">
+      <div class="logo" aria-label="Triera Ads Admin Portal">
+        <div class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M3 18 C3 9, 21 9, 21 18" stroke="#C59B5F"/>
+            <path d="M6 18 C6 12, 18 12, 18 18" stroke="#FFFFFF"/>
+            <path d="M9 18 C9 15, 15 15, 15 18" stroke="#93C5FD"/>
+          </svg>
+        </div>
+        <div>Triera Ads <span>Admin Portal</span></div>
+      </div>
+      <div class="header__actions">
+        <button type="button" class="btn btn--ghost btn--sm" id="logoutBtn" style="display:none;">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login Gate -->
+  <section class="login-gate" id="adminLoginGate">
+    <div class="login-card">
+      <div class="login-card__brand">
+        <div class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M3 18 C3 9, 21 9, 21 18" stroke="#C59B5F"/>
+            <path d="M6 18 C6 12, 18 12, 18 18" stroke="#FFFFFF"/>
+            <path d="M9 18 C9 15, 15 15, 15 18" stroke="#93C5FD"/>
+          </svg>
+        </div>
+        <div>
+          <strong style="color:var(--navy); font-family:var(--font-heading);">Triera Ads</strong>
+          <div style="font-size:0.75rem; color:var(--gold); font-weight:700;">ADMIN ACCESS</div>
+        </div>
+      </div>
+
+      <div class="login-error" id="loginErrorMsg">Invalid username or password.</div>
+
+      <h1>Admin Sign In</h1>
+      <p class="muted" style="font-size:0.9rem; margin-bottom:1.25rem;">Enter your credentials to access the portal.</p>
+
+      <form id="adminLoginForm">
+        <div class="modal-group">
+          <label for="adminUsername">Username</label>
+          <input type="text" id="adminUsername" autocomplete="username" required>
+        </div>
+        <div class="modal-group">
+          <label for="adminPassword">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="adminPassword" autocomplete="current-password" required>
+            <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="Show or hide password" title="Show / Hide Password">
+              <svg id="eyeOpenIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="eyeClosedIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary" style="width:100%; margin-top:0.5rem;">Login</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Protected Admin Dashboard -->
+  <main class="admin-container" id="adminDashboardContent" style="display:none;">
+    <div class="page-hero" style="margin-bottom: 1.5rem;">
+      <h1>Triera Ads Admin Portal</h1>
+      <p>Manage incoming project briefs, video types & MP4 uploads, social channels, and blog posts.</p>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab is-active" data-tab="briefs">Project Briefs (<span id="briefsCountBadge">0</span>)</button>
+      <button class="admin-tab" data-tab="videos">Videos & Types</button>
+      <button class="admin-tab" data-tab="socials">Social Media Channels</button>
+      <button class="admin-tab" data-tab="articles">Blog & Insights</button>
+      <button class="admin-tab" data-tab="insights">Overview</button>
+    </div>
+
+    <!-- TAB 1: PROJECT BRIEFS -->
+    <div class="admin-section is-active" id="section-briefs">
+      <div class="section__head" style="margin-bottom: 1rem;">
+        <div>
+          <h2>Submitted Project Briefs</h2>
+          <p class="muted" style="font-size: 0.88rem;">Opening details automatically sets status to Under Progress. Use End inside details to mark as Ended.</p>
+        </div>
+      </div>
+
+      <div class="video-filter-bar" aria-label="Briefs Filter Controls">
+        <div class="filter-field">
+          <label for="briefStatusFilter">Status</label>
+          <select id="briefStatusFilter">
+            <option value="all">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Under Progress">Under Progress</option>
+            <option value="Ended">Ended</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="briefDateFrom">From Date</label>
+          <input type="date" id="briefDateFrom">
+        </div>
+
+        <div class="filter-field">
+          <label for="briefDateTo">To Date</label>
+          <input type="date" id="briefDateTo">
+        </div>
+
+        <div>
+          <button type="button" class="btn btn--ghost btn--sm" id="briefFilterReset">Reset</button>
+        </div>
+      </div>
+
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Client</th>
+            <th>Contact</th>
+            <th>Production Type</th>
+            <th>Submitted Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="briefsTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB 2: VIDEOS & VIDEO TYPES -->
+    <div class="admin-section" id="section-videos">
+      <div class="admin-card">
+        <h2 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Video Types</h2>
+        <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Managed types populate the video upload dropdown, the project brief production type dropdown, and the home page filter dropdown.</p>
+        <form id="addVideoTypeForm" style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem;">
+          <input type="text" id="newVideoTypeInput" placeholder="Add type..." required style="flex: 1; min-width: 240px; padding: 0.6rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm);">
+          <button type="submit" class="btn btn--primary btn--sm">+ Add Type</button>
+        </form>
+        <div id="videoTypesChips" style="display: flex; flex-wrap: wrap; gap: 0.55rem;"></div>
+      </div>
+
+      <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+        <div>
+          <h2>Videos</h2>
+          <p class="muted" style="font-size: 0.88rem;">Upload an MP4 file; timestamp is recorded automatically when saved.</p>
+        </div>
+        <button class="btn btn--primary btn--sm" id="openAddVideoModal">+ Upload Video</button>
+      </div>
+
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Preview</th>
+            <th>Title & Notes</th>
+            <th>Type</th>
+            <th>Timestamp</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="videosTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB 3: SOCIAL MEDIA CHANNELS -->
+    <div class="admin-section" id="section-socials">
+      <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+        <div>
+          <h2>Social Media Channels</h2>
+          <p class="muted" style="font-size: 0.88rem;">Active channels render dynamically in the footer across pages.</p>
+        </div>
+        <button class="btn btn--primary btn--sm" id="openAddSocialModal">+ Add Channel</button>
+      </div>
+
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Icon</th>
+            <th>Platform</th>
+            <th>URL</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="socialsTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: BLOG & INSIGHTS -->
+    <div class="admin-section" id="section-articles">
+      <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+        <h2>Blog Posts</h2>
+        <button class="btn btn--primary btn--sm" id="openAddArtModal">+ Add Post</button>
+      </div>
+      <table class="admin-table">
+        <thead>
+          <tr><th>Image</th><th>Title</th><th>Read Time</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="articlesTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB 5: OVERVIEW -->
+    <div class="admin-section" id="section-insights">
+      <div class="stats-grid">
+        <div class="stat-card"><h3>Briefs</h3><div class="number" id="statBriefs">0</div></div>
+        <div class="stat-card"><h3>Videos</h3><div class="number" id="statVideos">0</div></div>
+        <div class="stat-card"><h3>Active Socials</h3><div class="number" id="statSocials">0</div></div>
+        <div class="stat-card"><h3>Blog Posts</h3><div class="number" id="statArticles">0</div></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Brief Details Modal -->
+  <div class="modal-overlay" id="briefDetailModal">
+    <div class="modal-content">
+      <h3>Brief Details</h3>
+      <div class="detail-meta" id="briefDetailContent"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--gold btn--sm" id="endBriefBtn">End</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="closeBriefDetailModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Upload Modal -->
+  <div class="modal-overlay" id="videoModal">
+    <div class="modal-content">
+      <h3 id="videoModalTitle">Upload MP4 Video</h3>
+      <form id="videoForm">
+        <input type="hidden" id="editVideoId">
+        <input type="hidden" id="existingVideoUrl">
+        <input type="hidden" id="existingVideoTimestamp">
+        <div class="modal-group">
+          <label>Video Title</label>
+          <input type="text" id="videoTitleInput" required>
+        </div>
+        <div class="modal-group">
+          <label>Video Type</label>
+          <select id="videoTypeSelect" required></select>
+        </div>
+        <div class="modal-group">
+          <label>Choose MP4 File</label>
+          <input type="file" id="videoMp4File" accept="video/mp4">
+        </div>
+        <div class="modal-group">
+          <label>Short Note (Optional)</label>
+          <textarea id="videoDescInput" rows="2"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="closeVideoModal">Cancel</button>
+          <button type="submit" class="btn btn--primary btn--sm">Save Video</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Social Media Channel Modal -->
+  <div class="modal-overlay" id="socialModal">
+    <div class="modal-content">
+      <h3 id="socialModalTitle">Add Social Media Channel</h3>
+      <form id="socialForm">
+        <input type="hidden" id="editSocialId">
+        <input type="hidden" id="existingSocialIconValue">
+        <div class="modal-group">
+          <label>Platform Name</label>
+          <input type="text" id="socialNameInput" placeholder="LinkedIn, Instagram, TikTok, YouTube, WhatsApp..." required>
+        </div>
+        <div class="modal-group">
+          <label>Profile / Page URL</label>
+          <input type="url" id="socialUrlInput" placeholder="https://...">
+        </div>
+        <div class="modal-group">
+          <label>Logo / Icon Mode</label>
+          <select id="socialIconMode">
+            <option value="preset">Icon Preset</option>
+            <option value="url">Image / SVG URL</option>
+            <option value="upload">Upload Image File</option>
+          </select>
+        </div>
+        <div class="modal-group" id="socialPresetGroup">
+          <label>Icon Preset</label>
+          <select id="socialPresetSelect">
+            <option value="linkedin">LinkedIn</option>
+            <option value="instagram">Instagram</option>
+            <option value="facebook">Facebook</option>
+            <option value="youtube">YouTube</option>
+            <option value="tiktok">TikTok</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="x">X</option>
+            <option value="globe">Globe</option>
+          </select>
+        </div>
+        <div class="modal-group" id="socialUrlGroup" style="display:none;">
+          <label>Logo / Icon URL</label>
+          <input type="url" id="socialIconUrlInput" placeholder="https://...">
+        </div>
+        <div class="modal-group" id="socialFileGroup" style="display:none;">
+          <label>Upload Icon Image</label>
+          <input type="file" id="socialIconFileInput" accept="image/*">
+        </div>
+        <div class="modal-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <div>
+            <label>Display Order</label>
+            <input type="number" id="socialOrderInput" value="1" min="1">
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="socialActiveSelect">
+              <option value="true">Active</option>
+              <option value="false">Disabled</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="closeSocialModal">Cancel</button>
+          <button type="submit" class="btn btn--primary btn--sm">Save Channel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Article Modal -->
+  <div class="modal-overlay" id="articleModal">
+    <div class="modal-content">
+      <h3 id="artModalTitle">Add Blog Post</h3>
+      <form id="articleForm">
+        <input type="hidden" id="editArtId">
+        <input type="hidden" id="artExistingImg" value="">
+        <div class="modal-group"><label>Title</label><input type="text" id="artTitleEn" required></div>
+        <div class="modal-group"><label>Read Time</label><input type="text" id="artReadTime" value="4 min read"></div>
+        <div class="modal-group"><label>Summary</label><textarea id="artExcerptEn" rows="3"></textarea></div>
+        <div class="modal-group"><label>Image</label><input type="file" id="artImgFile" accept="image/*"></div>
+        <div class="modal-actions"><button type="button" class="btn btn--ghost btn--sm" id="closeArtModal">Cancel</button><button type="submit" class="btn btn--primary btn--sm">Save</button></div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__copy">
+        <p>© 2026 Triera Ads. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const ADMIN_AUTH_KEY = "triera_admin_authenticated_v1";
+    const ADMIN_CREDENTIALS = {
+      username: "admin",
+      password: "trieraads2026"
+    };
+
+    let memoryAuthenticated = false;
+    let activeDetailBriefId = null;
+
+    function readAuthSession() {
+      try {
+        return sessionStorage.getItem(ADMIN_AUTH_KEY) === "true" || memoryAuthenticated;
+      } catch (e) {
+        return memoryAuthenticated;
+      }
+    }
+
+    function writeAuthSession(value) {
+      memoryAuthenticated = Boolean(value);
+      try {
+        if (value) {
+          sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
+        } else {
+          sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function setLoginErrorVisible(visible) {
+      const errEl = document.getElementById("loginErrorMsg");
+      if (errEl) {
+        errEl.style.display = visible ? "block" : "none";
+      }
+    }
+
+    function applyAdminAuthState() {
+      const isAuthenticated = readAuthSession();
+      const loginGate = document.getElementById("adminLoginGate");
+      const dashboard = document.getElementById("adminDashboardContent");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if (isAuthenticated) {
+        loginGate.style.display = "none";
+        dashboard.style.display = "block";
+        logoutBtn.style.display = "inline-flex";
+        try {
+          loadAdminDashboard();
+        } catch (err) {
+          console.error("Dashboard load error:", err);
+        }
+      } else {
+        loginGate.style.display = "flex";
+        dashboard.style.display = "none";
+        logoutBtn.style.display = "none";
+      }
+    }
+
+    function formatTimestampLabel(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      return d.toISOString().replace("T", " ").slice(0, 16);
+    }
+
+    function statusBadgeClass(status) {
+      if (status === "Under Progress") return "status-under-progress";
+      if (status === "Ended") return "status-ended";
+      return "status-new";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        localStorage.removeItem("triera_admin_password_v1");
+        localStorage.removeItem("triera_admin_reset_token_v1");
+      } catch (e) {}
+
+      const togglePassBtn = document.getElementById("togglePasswordBtn");
+      const passwordInput = document.getElementById("adminPassword");
+      const eyeOpenIcon = document.getElementById("eyeOpenIcon");
+      const eyeClosedIcon = document.getElementById("eyeClosedIcon");
+
+      if (togglePassBtn && passwordInput) {
+        togglePassBtn.addEventListener("click", () => {
+          const isHidden = passwordInput.type === "password";
+          passwordInput.type = isHidden ? "text" : "password";
+          if (eyeOpenIcon) eyeOpenIcon.style.display = isHidden ? "none" : "block";
+          if (eyeClosedIcon) eyeClosedIcon.style.display = isHidden ? "block" : "none";
+        });
+      }
+
+      const loginForm = document.getElementById("adminLoginForm");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const enteredUser = document.getElementById("adminUsername").value.trim();
+        const enteredPass = document.getElementById("adminPassword").value.trim();
+
+        if (enteredUser === ADMIN_CREDENTIALS.username && enteredPass === ADMIN_CREDENTIALS.password) {
+          writeAuthSession(true);
+          setLoginErrorVisible(false);
+          loginForm.reset();
+          if (passwordInput) passwordInput.type = "password";
+          if (eyeOpenIcon) eyeOpenIcon.style.display = "block";
+          if (eyeClosedIcon) eyeClosedIcon.style.display = "none";
+          applyAdminAuthState();
+        } else {
+          setLoginErrorVisible(true);
+        }
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        writeAuthSession(false);
+        activeDetailBriefId = null;
+        document.querySelectorAll(".modal-overlay").forEach((m) => m.classList.remove("is-open"));
+        setLoginErrorVisible(false);
+        applyAdminAuthState();
+      });
+
+      document.querySelectorAll(".admin-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".admin-tab").forEach((t) => t.classList.remove("is-active"));
+          document.querySelectorAll(".admin-section").forEach((s) => s.classList.remove("is-active"));
+          tab.classList.add("is-active");
+          document.getElementById(`section-${tab.dataset.tab}`).classList.add("is-active");
+        });
+      });
+
+      document.getElementById("briefStatusFilter").addEventListener("change", renderBriefsTable);
+      document.getElementById("briefDateFrom").addEventListener("change", renderBriefsTable);
+      document.getElementById("briefDateTo").addEventListener("change", renderBriefsTable);
+      document.getElementById("briefFilterReset").addEventListener("click", () => {
+        document.getElementById("briefStatusFilter").value = "all";
+        document.getElementById("briefDateFrom").value = "";
+        document.getElementById("briefDateTo").value = "";
+        renderBriefsTable();
+      });
+
+      const briefDetailModal = document.getElementById("briefDetailModal");
+      document.getElementById("closeBriefDetailModal").addEventListener("click", () => {
+        briefDetailModal.classList.remove("is-open");
+        activeDetailBriefId = null;
+      });
+
+      document.getElementById("endBriefBtn").addEventListener("click", () => {
+        if (!activeDetailBriefId) return;
+        const updated = getInquiries().map((b) =>
+          b.id === activeDetailBriefId ? { ...b, status: "Ended" } : b
+        );
+        saveInquiries(updated);
+        briefDetailModal.classList.remove("is-open");
+        activeDetailBriefId = null;
+        loadAdminDashboard();
+      });
+
+      document.getElementById("addVideoTypeForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("newVideoTypeInput");
+        const val = input.value.trim();
+        if (!val) return;
+        const types = getVideoTypes();
+        if (!types.includes(val)) {
+          types.push(val);
+          saveVideoTypes(types);
+        }
+        input.value = "";
+        loadAdminDashboard();
+      });
+
+      const iconMode = document.getElementById("socialIconMode");
+      iconMode.addEventListener("change", () => {
+        document.getElementById("socialPresetGroup").style.display = iconMode.value === "preset" ? "block" : "none";
+        document.getElementById("socialUrlGroup").style.display = iconMode.value === "url" ? "block" : "none";
+        document.getElementById("socialFileGroup").style.display = iconMode.value === "upload" ? "block" : "none";
+      });
+
+      applyAdminAuthState();
+    });
+
+    function openBriefDetails(id) {
+      let list = getInquiries();
+      const target = list.find((b) => b.id === id);
+      if (!target) return;
+
+      if (target.status !== "Ended") {
+        target.status = "Under Progress";
+        list = list.map((b) => (b.id === id ? target : b));
+        saveInquiries(list);
+      }
+
+      activeDetailBriefId = id;
+      document.getElementById("briefDetailContent").innerHTML = `
+        <div><strong>ID:</strong> ${target.id}</div>
+        <div><strong>Name:</strong> ${target.name}</div>
+        <div><strong>Phone / WhatsApp:</strong> ${target.phoneWhatsApp}</div>
+        <div><strong>Email:</strong> ${target.email}</div>
+        <div><strong>Production Type:</strong> ${target.productionType}</div>
+        <div><strong>Submitted Date:</strong> ${target.submittedDate}</div>
+        <div><strong>Status:</strong> <span class="badge-status ${statusBadgeClass(target.status)}">${target.status}</span></div>
+        <div><strong>Brief:</strong><br>${target.brief || ""}</div>
+      `;
+
+      const endBtn = document.getElementById("endBriefBtn");
+      endBtn.style.display = target.status === "Ended" ? "none" : "inline-flex";
+
+      document.getElementById("briefDetailModal").classList.add("is-open");
+      loadAdminDashboard();
+    }
+
+    function renderBriefsTable() {
+      const statusFilter = document.getElementById("briefStatusFilter").value;
+      const fromDate = document.getElementById("briefDateFrom").value;
+      const toDate = document.getElementById("briefDateTo").value;
+
+      const filtered = getInquiries()
+        .filter((b) => {
+          if (statusFilter !== "all" && b.status !== statusFilter) return false;
+          if (fromDate && (b.submittedDate || "") < fromDate) return false;
+          if (toDate && (b.submittedDate || "") > toDate) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          const tsA = Number(a.submittedTimestamp) || new Date(a.submittedDate || 0).getTime();
+          const tsB = Number(b.submittedTimestamp) || new Date(b.submittedDate || 0).getTime();
+          return tsB - tsA;
+        });
+
+      const tbody = document.getElementById("briefsTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">No briefs match the selected filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(
+          (b) => `
+          <tr>
+            <td><strong>${b.id}</strong></td>
+            <td><strong>${b.name}</strong></td>
+            <td>${b.phoneWhatsApp}<br><small class="muted">${b.email}</small></td>
+            <td><span class="badge" style="margin:0;">${b.productionType}</span></td>
+            <td>${b.submittedDate}</td>
+            <td><span class="badge-status ${statusBadgeClass(b.status)}">${b.status}</span></td>
+            <td>
+              <button type="button" class="btn btn--primary btn--sm" onclick="openBriefDetails('${b.id}')">Details</button>
+            </td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function populateVideoTypeDropdown(selectedVal) {
+      const select = document.getElementById("videoTypeSelect");
+      const types = getVideoTypes();
+      select.innerHTML = types.map((t) => `<option value="${t}" ${t === selectedVal ? "selected" : ""}>${t}</option>`).join("");
+    }
+
+    function removeVideoType(typeName) {
+      if (!confirm(`Remove "${typeName}"?`)) return;
+      saveVideoTypes(getVideoTypes().filter((t) => t !== typeName));
+      loadAdminDashboard();
+    }
+
+    function loadAdminDashboard() {
+      const briefs = getInquiries();
+      const articles = getArticles();
+      const socials = getSocialChannels();
+      const videoTypes = getVideoTypes();
+      const videos = getVideos().sort((a, b) => {
+        const tsA = Number(a.timestamp) || new Date(a.date || 0).getTime();
+        const tsB = Number(b.timestamp) || new Date(b.date || 0).getTime();
+        return tsB - tsA;
+      });
+
+      document.getElementById("briefsCountBadge").textContent = briefs.length;
+      document.getElementById("statBriefs").textContent = briefs.length;
+      document.getElementById("statVideos").textContent = videos.length;
+      document.getElementById("statSocials").textContent = socials.filter((s) => s.active !== false).length;
+      document.getElementById("statArticles").textContent = articles.length;
+
+      renderBriefsTable();
+
+      document.getElementById("videoTypesChips").innerHTML = videoTypes
+        .map(
+          (t) => `
+          <span class="type-pill">
+            <span>${t}</span>
+            <button type="button" onclick="removeVideoType('${t.replace(/'/g, "\\'")}')" title="Remove">×</button>
+          </span>`
+        )
+        .join("");
+      populateVideoTypeDropdown();
+
+      document.getElementById("videosTableBody").innerHTML =
+        videos.length === 0
+          ? `<tr><td colspan="5" style="text-align:center;">No videos yet.</td></tr>`
+          : videos
+              .map(
+                (v) => `
+            <tr>
+              <td><video src="${v.videoUrl}" style="width:120px; height:68px; object-fit:cover; border-radius:6px; background:#0F172A;" muted></video></td>
+              <td><strong>${v.title}</strong>${v.description ? `<br><small class="muted">${v.description}</small>` : ""}</td>
+              <td><span class="badge" style="margin:0;">${v.type}</span></td>
+              <td><small>${formatTimestampLabel(v.timestamp || v.date)}</small></td>
+              <td>
+                <button class="btn btn--ghost btn--sm" onclick="openEditVideo(${v.id})">Edit</button>
+                <button class="btn btn--ghost btn--sm" onclick="deleteVideo(${v.id})" style="color:#B91C1C;">Delete</button>
+              </td>
+            </tr>`
+              )
+              .join("");
+
+      document.getElementById("socialsTableBody").innerHTML =
+        socials.length === 0
+          ? `<tr><td colspan="6" style="text-align:center;">No channels configured.</td></tr>`
+          : socials
+              .map(
+                (s) => `
+            <tr>
+              <td><strong>${s.order || 1}</strong></td>
+              <td><span class="icon-preview-box">${renderSocialIconHTML(s)}</span></td>
+              <td><strong>${s.name}</strong></td>
+              <td>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener" style="color:var(--navy); text-decoration:underline;">${s.url}</a>` : `<span class="muted">Not set yet</span>`}</td>
+              <td>
+                <span class="badge-status ${s.active !== false ? "status-active" : "status-hidden"}">
+                  ${s.active !== false ? "Active" : "Disabled"}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn--ghost btn--sm" onclick="toggleSocialActive(${s.id})">${s.active !== false ? "Disable" : "Enable"}</button>
+                <button class="btn btn--ghost btn--sm" onclick="openEditSocial(${s.id})">Edit</button>
+                <button class="btn btn--ghost btn--sm" onclick="deleteSocial(${s.id})" style="color:#B91C1C;">Delete</button>
+              </td>
+            </tr>`
+              )
+              .join("");
+
+      document.getElementById("articlesTableBody").innerHTML = articles
+        .map(
+          (a) => `
+        <tr>
+          <td><img src="${a.image}" style="width:3rem; height:2.2rem; object-fit:cover; border-radius:4px;"></td>
+          <td><strong>${a.titleEn}</strong></td>
+          <td>${a.readTime}</td>
+          <td>
+            <button class="btn btn--ghost btn--sm" onclick="openEditArt(${a.id})">Edit</button>
+            <button class="btn btn--ghost btn--sm" onclick="deleteArt(${a.id})" style="color:#B91C1C;">Delete</button>
+          </td>
+        </tr>`
+        )
+        .join("");
+
+      if (typeof window.renderDynamicFooterSocials === "function") {
+        window.renderDynamicFooterSocials();
+      }
+      if (typeof window.populateBriefProductionTypes === "function") {
+        window.populateBriefProductionTypes();
+      }
+    }
+
+    // Video Modal
+    const videoModal = document.getElementById("videoModal");
+    document.getElementById("openAddVideoModal").onclick = () => {
+      document.getElementById("videoModalTitle").textContent = "Upload MP4 Video";
+      document.getElementById("editVideoId").value = "";
+      document.getElementById("existingVideoUrl").value = "";
+      document.getElementById("existingVideoTimestamp").value = "";
+      document.getElementById("videoForm").reset();
+      populateVideoTypeDropdown();
+      videoModal.classList.add("is-open");
+    };
+    document.getElementById("closeVideoModal").onclick = () => videoModal.classList.remove("is-open");
+
+    function openEditVideo(id) {
+      const v = getVideos().find((x) => x.id === id);
+      if (!v) return;
+      document.getElementById("videoModalTitle").textContent = "Edit Video";
+      document.getElementById("editVideoId").value = v.id;
+      document.getElementById("videoTitleInput").value = v.title || "";
+      populateVideoTypeDropdown(v.type);
+      document.getElementById("existingVideoUrl").value = v.videoUrl || "";
+      document.getElementById("existingVideoTimestamp").value = v.timestamp || Date.now();
+      document.getElementById("videoDescInput").value = v.description || "";
+      videoModal.classList.add("is-open");
+    }
+
+    document.getElementById("videoForm").onsubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editVideoId").value;
+      const title = document.getElementById("videoTitleInput").value.trim();
+      const type = document.getElementById("videoTypeSelect").value;
+      const description = document.getElementById("videoDescInput").value.trim();
+      const existingUrl = document.getElementById("existingVideoUrl").value;
+      const existingTs = document.getElementById("existingVideoTimestamp").value;
+      const mp4File = document.getElementById("videoMp4File").files[0];
+
+      const commitVideo = (finalUrl) => {
+        if (!finalUrl) {
+          alert("Please choose an MP4 file.");
+          return;
+        }
+        const ts = id && existingTs ? Number(existingTs) : Date.now();
+        const entry = {
+          id: id ? parseInt(id, 10) : Date.now(),
+          title,
+          type,
+          timestamp: ts,
+          date: new Date(ts).toISOString().slice(0, 10),
+          description,
+          videoUrl: finalUrl
+        };
+        let list = getVideos();
+        list = id ? list.map((x) => (x.id == id ? entry : x)) : [entry, ...list];
+        const saved = saveVideos(list);
+        if (!saved) {
+          alert("File size exceeds browser localStorage limit. Try a smaller MP4 clip.");
+          return;
+        }
+        videoModal.classList.remove("is-open");
+        loadAdminDashboard();
+      };
+
+      if (mp4File) {
+        const reader = new FileReader();
+        reader.onload = (evt) => commitVideo(evt.target.result);
+        reader.readAsDataURL(mp4File);
+      } else {
+        commitVideo(existingUrl);
+      }
+    };
+
+    function deleteVideo(id) {
+      if (confirm("Delete video?")) {
+        saveVideos(getVideos().filter((x) => x.id !== id));
+        loadAdminDashboard();
+      }
+    }
+
+    // Social Media Modal
+    const socialModal = document.getElementById("socialModal");
+    document.getElementById("openAddSocialModal").onclick = () => {
+      document.getElementById("socialModalTitle").textContent = "Add Social Media Channel";
+      document.getElementById("editSocialId").value = "";
+      document.getElementById("existingSocialIconValue").value = "linkedin";
+      document.getElementById("socialForm").reset();
+      document.getElementById("socialOrderInput").value = getSocialChannels().length + 1;
+      document.getElementById("socialIconMode").dispatchEvent(new Event("change"));
+      socialModal.classList.add("is-open");
+    };
+    document.getElementById("closeSocialModal").onclick = () => socialModal.classList.remove("is-open");
+
+    function openEditSocial(id) {
+      const s = getSocialChannels().find((x) => x.id === id);
+      if (!s) return;
+      document.getElementById("socialModalTitle").textContent = "Edit Social Media Channel";
+      document.getElementById("editSocialId").value = s.id;
+      document.getElementById("socialNameInput").value = s.name;
+      document.getElementById("socialUrlInput").value = s.url || "";
+      document.getElementById("socialOrderInput").value = s.order || 1;
+      document.getElementById("socialActiveSelect").value = s.active !== false ? "true" : "false";
+      document.getElementById("existingSocialIconValue").value = s.iconValue || "";
+
+      const modeEl = document.getElementById("socialIconMode");
+      if (s.iconType === "preset") {
+        modeEl.value = "preset";
+        document.getElementById("socialPresetSelect").value = s.iconValue || "globe";
+      } else if (s.iconValue && s.iconValue.startsWith("data:")) {
+        modeEl.value = "upload";
+      } else {
+        modeEl.value = "url";
+        document.getElementById("socialIconUrlInput").value = s.iconValue || "";
+      }
+      modeEl.dispatchEvent(new Event("change"));
+      socialModal.classList.add("is-open");
+    }
+
+    document.getElementById("socialForm").onsubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editSocialId").value;
+      const name = document.getElementById("socialNameInput").value.trim();
+      const url = document.getElementById("socialUrlInput").value.trim();
+      const mode = document.getElementById("socialIconMode").value;
+      const order = parseInt(document.getElementById("socialOrderInput").value, 10) || 1;
+      const active = document.getElementById("socialActiveSelect").value === "true";
+
+      const commitSocial = (iconType, iconValue) => {
+        const item = {
+          id: id ? parseInt(id, 10) : Date.now(),
+          name,
+          url,
+          iconType,
+          iconValue,
+          order,
+          active
+        };
+        let list = getSocialChannels();
+        list = id ? list.map((x) => (x.id == id ? item : x)) : [...list, item];
+        saveSocialChannels(list);
+        socialModal.classList.remove("is-open");
+        loadAdminDashboard();
+      };
+
+      if (mode === "preset") {
+        commitSocial("preset", document.getElementById("socialPresetSelect").value);
+      } else if (mode === "url") {
+        commitSocial("custom", document.getElementById("socialIconUrlInput").value.trim());
+      } else {
+        const file = document.getElementById("socialIconFileInput").files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (evt) => commitSocial("custom", evt.target.result);
+          reader.readAsDataURL(file);
+        } else {
+          commitSocial("custom", document.getElementById("existingSocialIconValue").value);
+        }
+      }
+    };
+
+    function toggleSocialActive(id) {
+      saveSocialChannels(getSocialChannels().map((s) => (s.id === id ? { ...s, active: s.active === false } : s)));
+      loadAdminDashboard();
+    }
+
+    function deleteSocial(id) {
+      if (confirm("Delete channel?")) {
+        saveSocialChannels(getSocialChannels().filter((x) => x.id !== id));
+        loadAdminDashboard();
+      }
+    }
+
+    // Article Modal
+    const artModal = document.getElementById("articleModal");
+    document.getElementById("openAddArtModal").onclick = () => {
+      document.getElementById("artModalTitle").textContent = "Add Blog Post";
+      document.getElementById("editArtId").value = "";
+      document.getElementById("articleForm").reset();
+      artModal.classList.add("is-open");
+    };
+    document.getElementById("closeArtModal").onclick = () => artModal.classList.remove("is-open");
+
+    function openEditArt(id) {
+      const a = getArticles().find((x) => x.id === id);
+      if (!a) return;
+      document.getElementById("artModalTitle").textContent = "Edit Blog Post";
+      document.getElementById("editArtId").value = a.id;
+      document.getElementById("artTitleEn").value = a.titleEn || "";
+      document.getElementById("artReadTime").value = a.readTime || "4 min read";
+      document.getElementById("artExcerptEn").value = a.excerptEn || "";
+      document.getElementById("artExistingImg").value = a.image || "";
+      artModal.classList.add("is-open");
+    }
+
+    document.getElementById("articleForm").onsubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editArtId").value;
+      const data = {
+        id: id ? parseInt(id, 10) : Date.now(),
+        titleEn: document.getElementById("artTitleEn").value,
+        readTime: document.getElementById("artReadTime").value,
+        excerptEn: document.getElementById("artExcerptEn").value,
+        image: document.getElementById("artExistingImg").value
+      };
+
+      const file = document.getElementById("artImgFile").files[0];
+      const save = (img) => {
+        data.image = img;
+        let articles = getArticles();
+        articles = id ? articles.map((x) => (x.id == id ? data : x)) : [...articles, data];
+        saveArticles(articles);
+        artModal.classList.remove("is-open");
+        loadAdminDashboard();
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (evt) => save(evt.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        save(data.image || "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=75");
+      }
+    };
+
+    function deleteArt(id) {
+      if (confirm("Delete post?")) {
+        saveArticles(getArticles().filter((x) => x.id !== id));
+        loadAdminDashboard();
+      }
+    }
+  </script>
+</body>
+</html>
+```[cite: 6]
+
+بعد ما تراجع `admin.html` وتجربه، قولي محتاج نراجع أو نعدّل أي ملف تاني معاك؟
