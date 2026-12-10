@@ -3,9 +3,37 @@ const STORAGE_KEYS = {
   ARTICLES: "triera_articles_v1",
   INQUIRIES: "triera_inquiries_v1",
   SOCIALS: "triera_socials_v1",
+  CONTACTS: "triera_contacts_v1",
   VIDEO_TYPES: "triera_video_types_v1",
-  VIDEOS: "triera_videos_v1"
+  BUSINESS_DOMAINS: "triera_business_domains_v1",
+  VIDEOS: "triera_videos_v1",
+  ADMIN_PASSWORD: "triera_admin_password_v1"
 };
+
+const DEFAULT_ADMIN_PASSWORD = "trieraads2026";
+
+const MIDDLE_EAST_GULF_COUNTRIES = [
+  { name: "Egypt", dialCode: "+20", flag: "🇪🇬" },
+  { name: "Saudi Arabia", dialCode: "+966", flag: "🇸🇦" },
+  { name: "United Arab Emirates", dialCode: "+971", flag: "🇦🇪" },
+  { name: "Kuwait", dialCode: "+965", flag: "🇰🇼" },
+  { name: "Qatar", dialCode: "+974", flag: "🇶🇦" },
+  { name: "Bahrain", dialCode: "+973", flag: "🇧🇭" },
+  { name: "Oman", dialCode: "+968", flag: "🇴🇲" },
+  { name: "Jordan", dialCode: "+962", flag: "🇯🇴" },
+  { name: "Lebanon", dialCode: "+961", flag: "🇱🇧" },
+  { name: "Iraq", dialCode: "+964", flag: "🇮🇶" },
+  { name: "Palestine", dialCode: "+970", flag: "🇵🇸" },
+  { name: "Syria", dialCode: "+963", flag: "🇸🇾" },
+  { name: "Yemen", dialCode: "+967", flag: "🇾🇪" },
+  { name: "Libya", dialCode: "+218", flag: "🇱🇾" },
+  { name: "Tunisia", dialCode: "+216", flag: "🇹🇳" },
+  { name: "Algeria", dialCode: "+213", flag: "🇩🇿" },
+  { name: "Morocco", dialCode: "+212", flag: "🇲🇦" },
+  { name: "Sudan", dialCode: "+249", flag: "🇸🇩" },
+  { name: "Turkey", dialCode: "+90", flag: "🇹🇷" },
+  { name: "Cyprus", dialCode: "+357", flag: "🇨🇾" }
+];
 
 const SOCIAL_ICON_PRESETS = {
   linkedin: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#0A66C2"/><path d="M7.5 10v6.5M7.5 7.2v.1M11.2 16.5V12c0-1.2.8-2 1.9-2s1.7.7 1.7 2v4.5M11.2 10v6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`,
@@ -99,10 +127,45 @@ const DEFAULT_SOCIALS = [
   }
 ];
 
+const DEFAULT_CONTACTS = [
+  {
+    id: 1,
+    label: "Main Address",
+    type: "address",
+    value: "1st Settlement, Cairo, Egypt",
+    country: "",
+    dialCode: "",
+    flag: "",
+    phoneLocal: "",
+    active: true
+  },
+  {
+    id: 2,
+    label: "Studio Email",
+    type: "email",
+    value: "adstriera@gmail.com",
+    country: "",
+    dialCode: "",
+    flag: "",
+    phoneLocal: "",
+    active: true
+  }
+];
+
 const DEFAULT_VIDEO_TYPES = [
   "AI Video Ads",
   "Stories to Films",
   "Creative Content"
+];
+
+const DEFAULT_BUSINESS_DOMAINS = [
+  "Publishing & Media",
+  "E-Commerce & Retail",
+  "FinTech & Banking",
+  "Real Estate & Construction",
+  "Healthcare & Wellness",
+  "Education & EdTech",
+  "Government & Enterprise"
 ];
 
 const DEFAULT_VIDEOS = [];
@@ -142,6 +205,29 @@ function writeStorage(key, value) {
   }
 }
 
+function getAdminPassword() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEYS.ADMIN_PASSWORD);
+    if (!stored) {
+      localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, DEFAULT_ADMIN_PASSWORD);
+      return DEFAULT_ADMIN_PASSWORD;
+    }
+    return stored;
+  } catch (e) {
+    return DEFAULT_ADMIN_PASSWORD;
+  }
+}
+
+function saveAdminPassword(newPassword) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, String(newPassword));
+    window.dispatchEvent(new CustomEvent("triera:storage-updated", { detail: { key: STORAGE_KEYS.ADMIN_PASSWORD } }));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function getArticles() {
   return readStorage(STORAGE_KEYS.ARTICLES, DEFAULT_ARTICLES);
 }
@@ -167,6 +253,15 @@ function saveSocialChannels(list) {
   return writeStorage(STORAGE_KEYS.SOCIALS, list);
 }
 
+function getContacts() {
+  const list = readStorage(STORAGE_KEYS.CONTACTS, DEFAULT_CONTACTS);
+  return Array.isArray(list) ? list : [];
+}
+
+function saveContacts(list) {
+  return writeStorage(STORAGE_KEYS.CONTACTS, list);
+}
+
 function getVideoTypes() {
   const list = readStorage(STORAGE_KEYS.VIDEO_TYPES, DEFAULT_VIDEO_TYPES);
   return Array.isArray(list) ? list : [];
@@ -176,6 +271,15 @@ function saveVideoTypes(list) {
   return writeStorage(STORAGE_KEYS.VIDEO_TYPES, list);
 }
 
+function getBusinessDomains() {
+  const list = readStorage(STORAGE_KEYS.BUSINESS_DOMAINS, DEFAULT_BUSINESS_DOMAINS);
+  return Array.isArray(list) ? list : [];
+}
+
+function saveBusinessDomains(list) {
+  return writeStorage(STORAGE_KEYS.BUSINESS_DOMAINS, list);
+}
+
 function getVideos() {
   const list = readStorage(STORAGE_KEYS.VIDEOS, DEFAULT_VIDEOS);
   return Array.isArray(list) ? list : [];
@@ -183,6 +287,13 @@ function getVideos() {
 
 function saveVideos(list) {
   return writeStorage(STORAGE_KEYS.VIDEOS, list);
+}
+
+function getCountryByName(name) {
+  return (
+    MIDDLE_EAST_GULF_COUNTRIES.find((c) => c.name === name) ||
+    MIDDLE_EAST_GULF_COUNTRIES[0]
+  );
 }
 
 function renderSocialIconHTML(channel) {

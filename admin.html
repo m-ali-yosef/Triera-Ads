@@ -45,6 +45,16 @@
       font-weight: 700;
       margin-bottom: 1rem;
     }
+    .login-success {
+      display: none;
+      background: #D1FAE5;
+      color: #065F46;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
     .password-wrapper {
       position: relative;
       display: flex;
@@ -73,12 +83,22 @@
       color: var(--navy);
       background: var(--bg-alt);
     }
+    .login-actions-row {
+      display: grid;
+      gap: 0.55rem;
+      margin-top: 0.65rem;
+    }
     .admin-container { max-width: 1200px; margin: 2rem auto; padding: 0 1.25rem; }
     .admin-tabs { display: flex; gap: 0.65rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); padding-bottom: 1rem; flex-wrap: wrap; }
     .admin-tab { padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--line); font-weight: 700; cursor: pointer; transition: all 0.2s; color: var(--navy); }
     .admin-tab.is-active { background: var(--navy); color: #fff; border-color: var(--navy); }
     .admin-section { display: none; }
     .admin-section.is-active { display: block; }
+    .sub-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .sub-tab { padding: 0.45rem 0.95rem; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 0.88rem; cursor: pointer; color: var(--navy); }
+    .sub-tab.is-active { background: var(--gold); color: #fff; border-color: var(--gold); }
+    .sub-panel { display: none; }
+    .sub-panel.is-active { display: block; }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
     .stat-card { background: #fff; padding: 1.4rem; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
     .stat-card h3 { font-size: 0.88rem; color: var(--ink-soft); margin-bottom: 0.45rem; }
@@ -91,6 +111,7 @@
     .status-new { background: #DBEAFE; color: #1E40AF; }
     .status-under-progress { background: #FEF3C7; color: #92400E; }
     .status-ended { background: #D1FAE5; color: #065F46; }
+    .status-cancelled { background: #FEE2E2; color: #991B1B; }
     .status-active { background: #DBEAFE; color: #1E40AF; }
     .status-hidden { background: #F1F5F9; color: #475569; }
     .type-pill { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--gold-soft); color: var(--navy); padding: 0.35rem 0.8rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
@@ -104,8 +125,32 @@
     .modal-group { margin-bottom: 0.95rem; }
     .modal-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.3rem; color: var(--navy); }
     .modal-group input, .modal-group textarea, .modal-group select { width: 100%; padding: 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; }
-    .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.35rem; }
+    .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.35rem; flex-wrap: wrap; }
     .detail-meta { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; font-size: 0.92rem; display: grid; gap: 0.45rem; }
+    .btn.is-dimmed,
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .confirm-box {
+      background: #FFFBEB;
+      border: 1px solid #F59E0B;
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      margin-top: 0.85rem;
+    }
+    .confirm-box p {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.65rem;
+    }
+    .phone-row-admin {
+      display: grid;
+      grid-template-columns: 11.5rem 1fr;
+      gap: 0.45rem;
+    }
   </style>
 </head>
 <body>
@@ -146,6 +191,7 @@
       </div>
 
       <div class="login-error" id="loginErrorMsg">Invalid username or password.</div>
+      <div class="login-success" id="loginSuccessMsg">Password updated successfully.</div>
 
       <h1>Admin Sign In</h1>
       <p class="muted" style="font-size:0.9rem; margin-bottom:1.25rem;">Enter your credentials to access the portal.</p>
@@ -159,12 +205,12 @@
           <label for="adminPassword">Password</label>
           <div class="password-wrapper">
             <input type="password" id="adminPassword" autocomplete="current-password" required>
-            <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="Show or hide password" title="Show / Hide Password">
-              <svg id="eyeOpenIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" class="toggle-password-btn" data-toggle-target="adminPassword" aria-label="Show or hide password" title="Show / Hide Password">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
-              <svg id="eyeClosedIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
                 <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
                 <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
                 <line x1="1" y1="1" x2="23" y2="23"></line>
@@ -172,32 +218,111 @@
             </button>
           </div>
         </div>
-        <button type="submit" class="btn btn--primary" style="width:100%; margin-top:0.5rem;">Login</button>
+        <div class="login-actions-row">
+          <button type="submit" class="btn btn--primary" style="width:100%;">Login</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="openChangePasswordBtn" style="width:100%;">Change Password</button>
+        </div>
       </form>
     </div>
   </section>
+
+  <!-- Change Password Modal -->
+  <div class="modal-overlay" id="changePasswordModal">
+    <div class="modal-content">
+      <h3>Change Password</h3>
+      <p class="muted" style="font-size:0.86rem; margin-bottom:1rem;">Enter your current password and choose a new password twice.</p>
+      <div class="login-error" id="changePassErrorMsg"></div>
+      <form id="changePasswordForm">
+        <div class="modal-group">
+          <label for="oldPasswordInput">Old Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="oldPasswordInput" required>
+            <button type="button" class="toggle-password-btn" data-toggle-target="oldPasswordInput" aria-label="Show or hide old password" title="Show / Hide Password">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="modal-group">
+          <label for="newPasswordInput">New Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="newPasswordInput" required>
+            <button type="button" class="toggle-password-btn" data-toggle-target="newPasswordInput" aria-label="Show or hide new password" title="Show / Hide Password">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="modal-group">
+          <label for="confirmNewPasswordInput">Confirm New Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="confirmNewPasswordInput" required>
+            <button type="button" class="toggle-password-btn" data-toggle-target="confirmNewPasswordInput" aria-label="Show or hide confirmed password" title="Show / Hide Password">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="closeChangePasswordModal">Cancel</button>
+          <button type="submit" class="btn btn--primary btn--sm">Save Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Protected Admin Dashboard -->
   <main class="admin-container" id="adminDashboardContent" style="display:none;">
     <div class="page-hero" style="margin-bottom: 1.5rem;">
       <h1>Triera Ads Admin Portal</h1>
-      <p>Manage incoming project briefs, video types & MP4 uploads, social channels, and blog posts.</p>
+      <p>Manage incoming project briefs, business domains, video types & MP4 uploads, channels & contacts, and blog posts.</p>
     </div>
 
     <div class="admin-tabs">
       <button class="admin-tab is-active" data-tab="briefs">Project Briefs (<span id="briefsCountBadge">0</span>)</button>
       <button class="admin-tab" data-tab="videos">Videos & Types</button>
-      <button class="admin-tab" data-tab="socials">Social Media Channels</button>
+      <button class="admin-tab" data-tab="socials">Channels & Contacts</button>
       <button class="admin-tab" data-tab="articles">Blog & Insights</button>
       <button class="admin-tab" data-tab="insights">Overview</button>
     </div>
 
-    <!-- TAB 1: PROJECT BRIEFS -->
+    <!-- TAB 1: PROJECT BRIEFS & BUSINESS DOMAINS -->
     <div class="admin-section is-active" id="section-briefs">
+      <div class="admin-card">
+        <h2 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Business Domains</h2>
+        <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Managed domains populate the Business Domain dropdown in Start Project and enable filtering below.</p>
+        <form id="addBusinessDomainForm" style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem;">
+          <input type="text" id="newBusinessDomainInput" placeholder="Add business domain..." required style="flex: 1; min-width: 240px; padding: 0.6rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm);">
+          <button type="submit" class="btn btn--primary btn--sm">+ Add Domain</button>
+        </form>
+        <div id="businessDomainsChips" style="display: flex; flex-wrap: wrap; gap: 0.55rem;"></div>
+      </div>
+
       <div class="section__head" style="margin-bottom: 1rem;">
         <div>
           <h2>Submitted Project Briefs</h2>
-          <p class="muted" style="font-size: 0.88rem;">Opening details automatically sets status to Under Progress. Use End inside details to mark as Ended.</p>
+          <p class="muted" style="font-size: 0.88rem;">Opening details sets status to Under Progress. Use End or Cancel inside details to finalize.</p>
         </div>
       </div>
 
@@ -209,6 +334,21 @@
             <option value="New">New</option>
             <option value="Under Progress">Under Progress</option>
             <option value="Ended">Ended</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="briefCountryFilter">Country</label>
+          <select id="briefCountryFilter">
+            <option value="all">All Countries</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="briefDomainFilter">Business Domain</label>
+          <select id="briefDomainFilter">
+            <option value="all">All Domains</option>
           </select>
         </div>
 
@@ -233,6 +373,8 @@
             <th>ID</th>
             <th>Client</th>
             <th>Contact</th>
+            <th>Country</th>
+            <th>Business Domain</th>
             <th>Production Type</th>
             <th>Submitted Date</th>
             <th>Status</th>
@@ -277,29 +419,59 @@
       </table>
     </div>
 
-    <!-- TAB 3: SOCIAL MEDIA CHANNELS -->
+    <!-- TAB 3: CHANNELS & CONTACTS -->
     <div class="admin-section" id="section-socials">
-      <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
-        <div>
-          <h2>Social Media Channels</h2>
-          <p class="muted" style="font-size: 0.88rem;">Active channels render dynamically in the footer across pages.</p>
-        </div>
-        <button class="btn btn--primary btn--sm" id="openAddSocialModal">+ Add Channel</button>
+      <div class="sub-tabs" role="tablist" aria-label="Channels and Contacts Tabs">
+        <button type="button" class="sub-tab is-active" data-subtab="channels">Channels</button>
+        <button type="button" class="sub-tab" data-subtab="contacts">Contacts</button>
       </div>
 
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>Order</th>
-            <th>Icon</th>
-            <th>Platform</th>
-            <th>URL</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="socialsTableBody"></tbody>
-      </table>
+      <div class="sub-panel is-active" id="subpanel-channels">
+        <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+          <div>
+            <h2>Channels</h2>
+            <p class="muted" style="font-size: 0.88rem;">Active channels render dynamically in the footer across pages.</p>
+          </div>
+          <button class="btn btn--primary btn--sm" id="openAddSocialModal">+ Add Channel</button>
+        </div>
+
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Icon</th>
+              <th>Platform</th>
+              <th>URL</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="socialsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="sub-panel" id="subpanel-contacts">
+        <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+          <div>
+            <h2>Contacts</h2>
+            <p class="muted" style="font-size: 0.88rem;">Manage Phone, Email Address, and Address entries synced to the website.</p>
+          </div>
+          <button class="btn btn--primary btn--sm" id="openAddContactModal">+ Add Contact</button>
+        </div>
+
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Label</th>
+              <th>Type</th>
+              <th>Details</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="contactsTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- TAB 4: BLOG & INSIGHTS -->
@@ -332,10 +504,69 @@
     <div class="modal-content">
       <h3>Brief Details</h3>
       <div class="detail-meta" id="briefDetailContent"></div>
-      <div class="modal-actions">
+
+      <div class="confirm-box" id="briefConfirmBox" style="display:none;">
+        <p id="briefConfirmText"></p>
+        <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+          <button type="button" class="btn btn--primary btn--sm" id="confirmStatusBtn">Confirm</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="abortStatusBtn">Cancel Action</button>
+        </div>
+      </div>
+
+      <div class="modal-actions" id="briefDetailActions">
         <button type="button" class="btn btn--gold btn--sm" id="endBriefBtn">End</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="cancelBriefBtn" style="color:#B91C1C; border-color:#FCA5A5;">Cancel</button>
         <button type="button" class="btn btn--ghost btn--sm" id="closeBriefDetailModal">Close</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div class="modal-overlay" id="contactModal">
+    <div class="modal-content">
+      <h3 id="contactModalTitle">Add Contact</h3>
+      <form id="contactForm">
+        <input type="hidden" id="editContactId">
+        <div class="modal-group">
+          <label for="contactTypeSelect">Contact Type</label>
+          <select id="contactTypeSelect">
+            <option value="phone">Phone</option>
+            <option value="email">Email Address</option>
+            <option value="address">Address</option>
+          </select>
+        </div>
+        <div class="modal-group">
+          <label for="contactLabelInput">Label / Title (Optional)</label>
+          <input type="text" id="contactLabelInput" placeholder="Support Line, Inquiries, Cairo Office...">
+        </div>
+        <div class="modal-group" id="contactPhoneGroup">
+          <label for="contactPhoneNumberInput">Country Code & Phone Number</label>
+          <div class="phone-row-admin">
+            <select id="contactCountrySelect"></select>
+            <input type="text" id="contactPhoneNumberInput" inputmode="numeric" placeholder="1012345678">
+          </div>
+          <small class="muted" style="font-size:0.76rem;">Digits only; do not start with 0.</small>
+        </div>
+        <div class="modal-group" id="contactEmailGroup" style="display:none;">
+          <label for="contactEmailInput">Email Address</label>
+          <input type="email" id="contactEmailInput" placeholder="name@example.com">
+        </div>
+        <div class="modal-group" id="contactAddressGroup" style="display:none;">
+          <label for="contactAddressInput">Address</label>
+          <input type="text" id="contactAddressInput" placeholder="1st Settlement, Cairo, Egypt">
+        </div>
+        <div class="modal-group">
+          <label for="contactActiveSelect">Status</label>
+          <select id="contactActiveSelect">
+            <option value="true">Active</option>
+            <option value="false">Disabled</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="closeContactModal">Cancel</button>
+          <button type="submit" class="btn btn--primary btn--sm">Save Contact</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -464,13 +695,11 @@
   <script src="js/main.js"></script>
   <script>
     const ADMIN_AUTH_KEY = "triera_admin_authenticated_v1";
-    const ADMIN_CREDENTIALS = {
-      username: "admin",
-      password: "trieraads2026"
-    };
+    const ADMIN_USERNAME = "admin";
 
     let memoryAuthenticated = false;
     let activeDetailBriefId = null;
+    let pendingBriefNextStatus = null;
 
     function readAuthSession() {
       try {
@@ -495,6 +724,26 @@
       const errEl = document.getElementById("loginErrorMsg");
       if (errEl) {
         errEl.style.display = visible ? "block" : "none";
+      }
+    }
+
+    function setLoginSuccessVisible(visible, text) {
+      const okEl = document.getElementById("loginSuccessMsg");
+      if (okEl) {
+        if (text) okEl.textContent = text;
+        okEl.style.display = visible ? "block" : "none";
+      }
+    }
+
+    function setChangePassError(message) {
+      const errEl = document.getElementById("changePassErrorMsg");
+      if (!errEl) return;
+      if (message) {
+        errEl.textContent = message;
+        errEl.style.display = "block";
+      } else {
+        errEl.textContent = "";
+        errEl.style.display = "none";
       }
     }
 
@@ -528,28 +777,87 @@
     function statusBadgeClass(status) {
       if (status === "Under Progress") return "status-under-progress";
       if (status === "Ended") return "status-ended";
+      if (status === "Cancelled") return "status-cancelled";
       return "status-new";
+    }
+
+    function isFinalBriefStatus(status) {
+      return status === "Ended" || status === "Cancelled";
+    }
+
+    function populateContactCountryDropdown(selectedName = "Egypt") {
+      const sel = document.getElementById("contactCountrySelect");
+      if (!sel || typeof MIDDLE_EAST_GULF_COUNTRIES === "undefined") return;
+      sel.innerHTML = MIDDLE_EAST_GULF_COUNTRIES
+        .map(
+          (c) =>
+            `<option value="${c.name}" ${c.name === selectedName ? "selected" : ""}>${c.flag} ${c.name} (${c.dialCode})</option>`
+        )
+        .join("");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       try {
-        localStorage.removeItem("triera_admin_password_v1");
         localStorage.removeItem("triera_admin_reset_token_v1");
       } catch (e) {}
 
-      const togglePassBtn = document.getElementById("togglePasswordBtn");
-      const passwordInput = document.getElementById("adminPassword");
-      const eyeOpenIcon = document.getElementById("eyeOpenIcon");
-      const eyeClosedIcon = document.getElementById("eyeClosedIcon");
+      getAdminPassword();
+      populateContactCountryDropdown("Egypt");
 
-      if (togglePassBtn && passwordInput) {
-        togglePassBtn.addEventListener("click", () => {
-          const isHidden = passwordInput.type === "password";
-          passwordInput.type = isHidden ? "text" : "password";
-          if (eyeOpenIcon) eyeOpenIcon.style.display = isHidden ? "none" : "block";
-          if (eyeClosedIcon) eyeClosedIcon.style.display = isHidden ? "block" : "none";
+      document.querySelectorAll(".toggle-password-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-toggle-target");
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          const isHidden = input.type === "password";
+          input.type = isHidden ? "text" : "password";
+          const openSvg = btn.querySelector(".eye-open");
+          const closedSvg = btn.querySelector(".eye-closed");
+          if (openSvg) openSvg.style.display = isHidden ? "none" : "block";
+          if (closedSvg) closedSvg.style.display = isHidden ? "block" : "none";
         });
-      }
+      });
+
+      const changePassModal = document.getElementById("changePasswordModal");
+      const changePassForm = document.getElementById("changePasswordForm");
+
+      document.getElementById("openChangePasswordBtn").addEventListener("click", () => {
+        setChangePassError("");
+        changePassForm.reset();
+        changePassModal.classList.add("is-open");
+      });
+
+      document.getElementById("closeChangePasswordModal").addEventListener("click", () => {
+        setChangePassError("");
+        changePassModal.classList.remove("is-open");
+      });
+
+      changePassForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const oldVal = document.getElementById("oldPasswordInput").value;
+        const newVal = document.getElementById("newPasswordInput").value;
+        const confirmVal = document.getElementById("confirmNewPasswordInput").value;
+        const currentPass = getAdminPassword();
+
+        if (oldVal !== currentPass) {
+          setChangePassError("Old password is incorrect.");
+          return;
+        }
+        if (!newVal || newVal.length < 4) {
+          setChangePassError("New password must be at least 4 characters.");
+          return;
+        }
+        if (newVal !== confirmVal) {
+          setChangePassError("New password and confirmation do not match.");
+          return;
+        }
+
+        saveAdminPassword(newVal);
+        setChangePassError("");
+        changePassModal.classList.remove("is-open");
+        setLoginErrorVisible(false);
+        setLoginSuccessVisible(true, "Password updated successfully.");
+      });
 
       const loginForm = document.getElementById("adminLoginForm");
       const logoutBtn = document.getElementById("logoutBtn");
@@ -557,17 +865,17 @@
       loginForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const enteredUser = document.getElementById("adminUsername").value.trim();
-        const enteredPass = document.getElementById("adminPassword").value.trim();
+        const enteredPass = document.getElementById("adminPassword").value;
+        const activePass = getAdminPassword();
 
-        if (enteredUser === ADMIN_CREDENTIALS.username && enteredPass === ADMIN_CREDENTIALS.password) {
+        if (enteredUser === ADMIN_USERNAME && enteredPass === activePass) {
           writeAuthSession(true);
           setLoginErrorVisible(false);
+          setLoginSuccessVisible(false);
           loginForm.reset();
-          if (passwordInput) passwordInput.type = "password";
-          if (eyeOpenIcon) eyeOpenIcon.style.display = "block";
-          if (eyeClosedIcon) eyeClosedIcon.style.display = "none";
           applyAdminAuthState();
         } else {
+          setLoginSuccessVisible(false);
           setLoginErrorVisible(true);
         }
       });
@@ -575,8 +883,10 @@
       logoutBtn.addEventListener("click", () => {
         writeAuthSession(false);
         activeDetailBriefId = null;
+        pendingBriefNextStatus = null;
         document.querySelectorAll(".modal-overlay").forEach((m) => m.classList.remove("is-open"));
         setLoginErrorVisible(false);
+        setLoginSuccessVisible(false);
         applyAdminAuthState();
       });
 
@@ -589,30 +899,87 @@
         });
       });
 
+      document.querySelectorAll(".sub-tab").forEach((subTab) => {
+        subTab.addEventListener("click", () => {
+          document.querySelectorAll(".sub-tab").forEach((t) => t.classList.remove("is-active"));
+          document.querySelectorAll(".sub-panel").forEach((p) => p.classList.remove("is-active"));
+          subTab.classList.add("is-active");
+          document.getElementById(`subpanel-${subTab.dataset.subtab}`).classList.add("is-active");
+        });
+      });
+
       document.getElementById("briefStatusFilter").addEventListener("change", renderBriefsTable);
+      document.getElementById("briefCountryFilter").addEventListener("change", renderBriefsTable);
+      document.getElementById("briefDomainFilter").addEventListener("change", renderBriefsTable);
       document.getElementById("briefDateFrom").addEventListener("change", renderBriefsTable);
       document.getElementById("briefDateTo").addEventListener("change", renderBriefsTable);
       document.getElementById("briefFilterReset").addEventListener("click", () => {
         document.getElementById("briefStatusFilter").value = "all";
+        document.getElementById("briefCountryFilter").value = "all";
+        document.getElementById("briefDomainFilter").value = "all";
         document.getElementById("briefDateFrom").value = "";
         document.getElementById("briefDateTo").value = "";
         renderBriefsTable();
       });
 
       const briefDetailModal = document.getElementById("briefDetailModal");
+      const confirmBox = document.getElementById("briefConfirmBox");
+      const confirmText = document.getElementById("briefConfirmText");
+
       document.getElementById("closeBriefDetailModal").addEventListener("click", () => {
         briefDetailModal.classList.remove("is-open");
         activeDetailBriefId = null;
+        pendingBriefNextStatus = null;
+        confirmBox.style.display = "none";
       });
 
       document.getElementById("endBriefBtn").addEventListener("click", () => {
         if (!activeDetailBriefId) return;
+        const current = getInquiries().find((b) => b.id === activeDetailBriefId);
+        if (!current || isFinalBriefStatus(current.status)) return;
+        pendingBriefNextStatus = "Ended";
+        confirmText.textContent = "Confirm marking this project brief as Ended?";
+        confirmBox.style.display = "block";
+      });
+
+      document.getElementById("cancelBriefBtn").addEventListener("click", () => {
+        if (!activeDetailBriefId) return;
+        const current = getInquiries().find((b) => b.id === activeDetailBriefId);
+        if (!current || isFinalBriefStatus(current.status)) return;
+        pendingBriefNextStatus = "Cancelled";
+        confirmText.textContent = "Confirm marking this project brief as Cancelled?";
+        confirmBox.style.display = "block";
+      });
+
+      document.getElementById("abortStatusBtn").addEventListener("click", () => {
+        pendingBriefNextStatus = null;
+        confirmBox.style.display = "none";
+      });
+
+      document.getElementById("confirmStatusBtn").addEventListener("click", () => {
+        if (!activeDetailBriefId || !pendingBriefNextStatus) return;
+        const nextStatus = pendingBriefNextStatus;
         const updated = getInquiries().map((b) =>
-          b.id === activeDetailBriefId ? { ...b, status: "Ended" } : b
+          b.id === activeDetailBriefId ? { ...b, status: nextStatus } : b
         );
         saveInquiries(updated);
-        briefDetailModal.classList.remove("is-open");
-        activeDetailBriefId = null;
+        pendingBriefNextStatus = null;
+        confirmBox.style.display = "none";
+        refreshBriefDetailModalContent(activeDetailBriefId);
+        loadAdminDashboard();
+      });
+
+      document.getElementById("addBusinessDomainForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("newBusinessDomainInput");
+        const val = input.value.trim();
+        if (!val) return;
+        const domains = getBusinessDomains();
+        if (!domains.includes(val)) {
+          domains.push(val);
+          saveBusinessDomains(domains);
+        }
+        input.value = "";
         loadAdminDashboard();
       });
 
@@ -630,6 +997,23 @@
         loadAdminDashboard();
       });
 
+      const contactTypeSelect = document.getElementById("contactTypeSelect");
+      contactTypeSelect.addEventListener("change", () => {
+        const mode = contactTypeSelect.value;
+        document.getElementById("contactPhoneGroup").style.display = mode === "phone" ? "block" : "none";
+        document.getElementById("contactEmailGroup").style.display = mode === "email" ? "block" : "none";
+        document.getElementById("contactAddressGroup").style.display = mode === "address" ? "block" : "none";
+        document.getElementById("contactPhoneNumberInput").required = mode === "phone";
+        document.getElementById("contactEmailInput").required = mode === "email";
+        document.getElementById("contactAddressInput").required = mode === "address";
+      });
+
+      const contactPhoneInput = document.getElementById("contactPhoneNumberInput");
+      contactPhoneInput.addEventListener("input", () => {
+        contactPhoneInput.value = contactPhoneInput.value.replace(/\D+/g, "").replace(/^0+/, "");
+        contactPhoneInput.setCustomValidity("");
+      });
+
       const iconMode = document.getElementById("socialIconMode");
       iconMode.addEventListener("change", () => {
         document.getElementById("socialPresetGroup").style.display = iconMode.value === "preset" ? "block" : "none";
@@ -640,44 +1024,103 @@
       applyAdminAuthState();
     });
 
-    function openBriefDetails(id) {
-      let list = getInquiries();
-      const target = list.find((b) => b.id === id);
+    function refreshBriefDetailModalContent(id) {
+      const target = getInquiries().find((b) => b.id === id);
       if (!target) return;
 
-      if (target.status !== "Ended") {
-        target.status = "Under Progress";
-        list = list.map((b) => (b.id === id ? target : b));
-        saveInquiries(list);
-      }
+      const countryDisplay = target.country
+        ? `${target.countryFlag || ""} ${target.country} (${target.dialCode || ""})`.trim()
+        : "-";
 
-      activeDetailBriefId = id;
       document.getElementById("briefDetailContent").innerHTML = `
         <div><strong>ID:</strong> ${target.id}</div>
         <div><strong>Name:</strong> ${target.name}</div>
         <div><strong>Phone / WhatsApp:</strong> ${target.phoneWhatsApp}</div>
+        <div><strong>Country:</strong> ${countryDisplay}</div>
         <div><strong>Email:</strong> ${target.email}</div>
+        <div><strong>Business Domain:</strong> ${target.businessDomain || "-"}</div>
         <div><strong>Production Type:</strong> ${target.productionType}</div>
         <div><strong>Submitted Date:</strong> ${target.submittedDate}</div>
         <div><strong>Status:</strong> <span class="badge-status ${statusBadgeClass(target.status)}">${target.status}</span></div>
         <div><strong>Brief:</strong><br>${target.brief || ""}</div>
       `;
 
+      const locked = isFinalBriefStatus(target.status);
       const endBtn = document.getElementById("endBriefBtn");
-      endBtn.style.display = target.status === "Ended" ? "none" : "inline-flex";
+      const cancelBtn = document.getElementById("cancelBriefBtn");
+      const closeBtn = document.getElementById("closeBriefDetailModal");
 
+      [endBtn, cancelBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.disabled = locked;
+        btn.classList.toggle("is-dimmed", locked);
+      });
+
+      if (closeBtn) {
+        closeBtn.disabled = false;
+        closeBtn.classList.remove("is-dimmed");
+      }
+    }
+
+    function openBriefDetails(id) {
+      let list = getInquiries();
+      const target = list.find((b) => b.id === id);
+      if (!target) return;
+
+      if (!isFinalBriefStatus(target.status)) {
+        target.status = "Under Progress";
+        list = list.map((b) => (b.id === id ? target : b));
+        saveInquiries(list);
+      }
+
+      activeDetailBriefId = id;
+      pendingBriefNextStatus = null;
+      document.getElementById("briefConfirmBox").style.display = "none";
+      refreshBriefDetailModalContent(id);
       document.getElementById("briefDetailModal").classList.add("is-open");
       loadAdminDashboard();
     }
 
+    function populateBriefFilterDropdowns() {
+      const countrySel = document.getElementById("briefCountryFilter");
+      if (countrySel && typeof MIDDLE_EAST_GULF_COUNTRIES !== "undefined") {
+        const curCountry = countrySel.value || "all";
+        countrySel.innerHTML =
+          `<option value="all">All Countries</option>` +
+          MIDDLE_EAST_GULF_COUNTRIES
+            .map((c) => `<option value="${c.name}">${c.flag} ${c.name}</option>`)
+            .join("");
+        countrySel.value = Array.from(countrySel.options).some((o) => o.value === curCountry)
+          ? curCountry
+          : "all";
+      }
+
+      const domainSel = document.getElementById("briefDomainFilter");
+      if (domainSel && typeof getBusinessDomains === "function") {
+        const curDomain = domainSel.value || "all";
+        const domains = getBusinessDomains();
+        domainSel.innerHTML =
+          `<option value="all">All Domains</option>` +
+          domains.map((d) => `<option value="${d}">${d}</option>`).join("");
+        domainSel.value = Array.from(domainSel.options).some((o) => o.value === curDomain)
+          ? curDomain
+          : "all";
+      }
+    }
+
     function renderBriefsTable() {
+      populateBriefFilterDropdowns();
       const statusFilter = document.getElementById("briefStatusFilter").value;
+      const countryFilter = document.getElementById("briefCountryFilter").value;
+      const domainFilter = document.getElementById("briefDomainFilter").value;
       const fromDate = document.getElementById("briefDateFrom").value;
       const toDate = document.getElementById("briefDateTo").value;
 
       const filtered = getInquiries()
         .filter((b) => {
           if (statusFilter !== "all" && b.status !== statusFilter) return false;
+          if (countryFilter !== "all" && (b.country || "") !== countryFilter) return false;
+          if (domainFilter !== "all" && (b.businessDomain || "") !== domainFilter) return false;
           if (fromDate && (b.submittedDate || "") < fromDate) return false;
           if (toDate && (b.submittedDate || "") > toDate) return false;
           return true;
@@ -690,26 +1133,35 @@
 
       const tbody = document.getElementById("briefsTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">No briefs match the selected filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;">No briefs match the selected filter.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered
-        .map(
-          (b) => `
+        .map((b) => {
+          const countryCell = b.country ? `${b.countryFlag || ""} ${b.country}`.trim() : "-";
+          return `
           <tr>
             <td><strong>${b.id}</strong></td>
             <td><strong>${b.name}</strong></td>
             <td>${b.phoneWhatsApp}<br><small class="muted">${b.email}</small></td>
+            <td>${countryCell}</td>
+            <td>${b.businessDomain ? `<span class="badge" style="margin:0;">${b.businessDomain}</span>` : "-"}</td>
             <td><span class="badge" style="margin:0;">${b.productionType}</span></td>
             <td>${b.submittedDate}</td>
             <td><span class="badge-status ${statusBadgeClass(b.status)}">${b.status}</span></td>
             <td>
               <button type="button" class="btn btn--primary btn--sm" onclick="openBriefDetails('${b.id}')">Details</button>
             </td>
-          </tr>`
-        )
+          </tr>`;
+        })
         .join("");
+    }
+
+    function removeBusinessDomain(domainName) {
+      if (!confirm(`Remove "${domainName}"?`)) return;
+      saveBusinessDomains(getBusinessDomains().filter((d) => d !== domainName));
+      loadAdminDashboard();
     }
 
     function populateVideoTypeDropdown(selectedVal) {
@@ -724,11 +1176,59 @@
       loadAdminDashboard();
     }
 
+    function formatContactTypeLabel(type) {
+      if (type === "phone") return "Phone";
+      if (type === "address") return "Address";
+      return "Email Address";
+    }
+
+    function renderContactsTable() {
+      const tbody = document.getElementById("contactsTableBody");
+      if (!tbody || typeof getContacts !== "function") return;
+      const contacts = getContacts();
+      if (contacts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No contacts added yet.</td></tr>`;
+        return;
+      }
+
+      let addressIndex = 0;
+      tbody.innerHTML = contacts
+        .map((c) => {
+          let extraBadge = "";
+          let displayVal = c.value;
+          if (c.type === "phone") {
+            displayVal = `${c.flag || ""} ${c.value}`.trim();
+          } else if (c.type === "address") {
+            const roleLabel = addressIndex === 0 ? "Headquarter" : `Branch ${addressIndex}`;
+            addressIndex += 1;
+            extraBadge = ` <small class="muted">(${roleLabel})</small>`;
+          }
+          return `
+          <tr>
+            <td><strong>${c.label || "-"}</strong>${extraBadge}</td>
+            <td><span class="badge" style="margin:0;">${formatContactTypeLabel(c.type)}</span></td>
+            <td>${displayVal}</td>
+            <td>
+              <span class="badge-status ${c.active !== false ? "status-active" : "status-hidden"}">
+                ${c.active !== false ? "Active" : "Disabled"}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn--ghost btn--sm" onclick="toggleContactActive(${c.id})">${c.active !== false ? "Disable" : "Enable"}</button>
+              <button class="btn btn--ghost btn--sm" onclick="openEditContact(${c.id})">Edit</button>
+              <button class="btn btn--ghost btn--sm" onclick="deleteContact(${c.id})" style="color:#B91C1C;">Delete</button>
+            </td>
+          </tr>`;
+        })
+        .join("");
+    }
+
     function loadAdminDashboard() {
       const briefs = getInquiries();
       const articles = getArticles();
       const socials = getSocialChannels();
       const videoTypes = getVideoTypes();
+      const domains = getBusinessDomains();
       const videos = getVideos().sort((a, b) => {
         const tsA = Number(a.timestamp) || new Date(a.date || 0).getTime();
         const tsB = Number(b.timestamp) || new Date(b.date || 0).getTime();
@@ -740,6 +1240,16 @@
       document.getElementById("statVideos").textContent = videos.length;
       document.getElementById("statSocials").textContent = socials.filter((s) => s.active !== false).length;
       document.getElementById("statArticles").textContent = articles.length;
+
+      document.getElementById("businessDomainsChips").innerHTML = domains
+        .map(
+          (d) => `
+          <span class="type-pill">
+            <span>${d}</span>
+            <button type="button" onclick="removeBusinessDomain('${d.replace(/'/g, "\\'")}')" title="Remove">×</button>
+          </span>`
+        )
+        .join("");
 
       renderBriefsTable();
 
@@ -798,6 +1308,8 @@
               )
               .join("");
 
+      renderContactsTable();
+
       document.getElementById("articlesTableBody").innerHTML = articles
         .map(
           (a) => `
@@ -818,6 +1330,138 @@
       }
       if (typeof window.populateBriefProductionTypes === "function") {
         window.populateBriefProductionTypes();
+      }
+    }
+
+    // Contact Modal
+    const contactModal = document.getElementById("contactModal");
+    document.getElementById("openAddContactModal").onclick = () => {
+      document.getElementById("contactModalTitle").textContent = "Add Contact";
+      document.getElementById("editContactId").value = "";
+      document.getElementById("contactForm").reset();
+      document.getElementById("contactTypeSelect").value = "phone";
+      populateContactCountryDropdown("Egypt");
+      document.getElementById("contactTypeSelect").dispatchEvent(new Event("change"));
+      contactModal.classList.add("is-open");
+    };
+    document.getElementById("closeContactModal").onclick = () => contactModal.classList.remove("is-open");
+
+    function openEditContact(id) {
+      const c = getContacts().find((x) => x.id === id);
+      if (!c) return;
+      document.getElementById("contactModalTitle").textContent = "Edit Contact";
+      document.getElementById("editContactId").value = c.id;
+      document.getElementById("contactLabelInput").value = c.label || "";
+      document.getElementById("contactTypeSelect").value = c.type || "phone";
+      document.getElementById("contactActiveSelect").value = c.active !== false ? "true" : "false";
+
+      if (c.type === "phone") {
+        populateContactCountryDropdown(c.country || "Egypt");
+        document.getElementById("contactPhoneNumberInput").value = c.phoneLocal || "";
+        document.getElementById("contactEmailInput").value = "";
+        document.getElementById("contactAddressInput").value = "";
+      } else if (c.type === "address") {
+        populateContactCountryDropdown("Egypt");
+        document.getElementById("contactAddressInput").value = c.value || "";
+        document.getElementById("contactPhoneNumberInput").value = "";
+        document.getElementById("contactEmailInput").value = "";
+      } else {
+        populateContactCountryDropdown("Egypt");
+        document.getElementById("contactEmailInput").value = c.value || "";
+        document.getElementById("contactPhoneNumberInput").value = "";
+        document.getElementById("contactAddressInput").value = "";
+      }
+      document.getElementById("contactTypeSelect").dispatchEvent(new Event("change"));
+      contactModal.classList.add("is-open");
+    }
+
+    document.getElementById("contactForm").onsubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editContactId").value;
+      const label = document.getElementById("contactLabelInput").value.trim();
+      const type = document.getElementById("contactTypeSelect").value;
+      const active = document.getElementById("contactActiveSelect").value === "true";
+
+      let item;
+      if (type === "phone") {
+        const phoneInput = document.getElementById("contactPhoneNumberInput");
+        const cleanedLocal = phoneInput.value.replace(/\D+/g, "").replace(/^0+/, "");
+        phoneInput.value = cleanedLocal;
+        if (!/^[1-9]\d{4,14}$/.test(cleanedLocal)) {
+          phoneInput.setCustomValidity("Enter digits only without a leading 0.");
+          phoneInput.reportValidity();
+          return;
+        }
+        phoneInput.setCustomValidity("");
+        const country =
+          typeof getCountryByName === "function"
+            ? getCountryByName(document.getElementById("contactCountrySelect").value)
+            : { name: "Egypt", dialCode: "+20", flag: "🇪🇬" };
+
+        item = {
+          id: id ? parseInt(id, 10) : Date.now(),
+          label: label || "Phone",
+          type: "phone",
+          country: country.name,
+          flag: country.flag,
+          dialCode: country.dialCode,
+          phoneLocal: cleanedLocal,
+          value: `${country.dialCode} ${cleanedLocal}`,
+          active
+        };
+      } else if (type === "address") {
+        const addrInput = document.getElementById("contactAddressInput");
+        const addrVal = addrInput.value.trim();
+        if (!addrVal) {
+          addrInput.reportValidity();
+          return;
+        }
+        item = {
+          id: id ? parseInt(id, 10) : Date.now(),
+          label: label || "Address",
+          type: "address",
+          value: addrVal,
+          country: "",
+          flag: "",
+          dialCode: "",
+          phoneLocal: "",
+          active
+        };
+      } else {
+        const emailInput = document.getElementById("contactEmailInput");
+        if (!emailInput.checkValidity()) {
+          emailInput.reportValidity();
+          return;
+        }
+        item = {
+          id: id ? parseInt(id, 10) : Date.now(),
+          label: label || "Email",
+          type: "email",
+          value: emailInput.value.trim(),
+          country: "",
+          flag: "",
+          dialCode: "",
+          phoneLocal: "",
+          active
+        };
+      }
+
+      let list = getContacts();
+      list = id ? list.map((x) => (x.id == id ? item : x)) : [...list, item];
+      saveContacts(list);
+      contactModal.classList.remove("is-open");
+      loadAdminDashboard();
+    };
+
+    function toggleContactActive(id) {
+      saveContacts(getContacts().map((c) => (c.id === id ? { ...c, active: c.active === false } : c)));
+      loadAdminDashboard();
+    }
+
+    function deleteContact(id) {
+      if (confirm("Delete contact?")) {
+        saveContacts(getContacts().filter((x) => x.id !== id));
+        loadAdminDashboard();
       }
     }
 
@@ -1052,6 +1696,3 @@
   </script>
 </body>
 </html>
-```[cite: 6]
-
-بعد ما تراجع `admin.html` وتجربه، قولي محتاج نراجع أو نعدّل أي ملف تاني معاك؟

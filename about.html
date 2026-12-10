@@ -123,6 +123,9 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .benefits-list li {
+      margin-bottom: 0.55rem;
+    }
   </style>
 </head>
 <body>
@@ -207,12 +210,7 @@
           <h2>Contact Triera Ads</h2>
           <p class="muted" style="margin: 0.5rem 0 1.5rem;">Reach out for creative collaborations, video showcases, or inquiries.</p>
 
-          <ul class="benefits-list" style="margin-bottom: 2rem;">
-            <li><strong>Email:</strong> adstriera@gmail.com</li>
-            <li><strong>Handle:</strong> @trieraads</li>
-            <li><strong>Location:</strong> 1st Settlement, Cairo, Egypt</li>
-            <li><strong>Focus:</strong> AI Video Ads • Stories to Films • Creative Content</li>
-          </ul>
+          <ul class="benefits-list" data-dynamic-contacts style="margin-bottom: 2rem;"></ul>
 
           <h3>Channels</h3>
           <div class="social-links-row" id="aboutSocialLinks"></div>
@@ -256,11 +254,7 @@
 
         <div>
           <h3>Contact</h3>
-          <ul>
-            <li>1st Settlement, Cairo, Egypt</li>
-            <li>adstriera@gmail.com</li>
-            <li>@trieraads</li>
-          </ul>
+          <ul data-dynamic-contacts></ul>
         </div>
       </div>
 

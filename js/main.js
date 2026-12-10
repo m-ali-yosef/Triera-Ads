@@ -1,4 +1,4 @@
-// Triera Ads — Global UI, Dynamic Footer Socials, Start Project Brief, Video Showcase & Blog Sync
+// Triera Ads — Global UI, Dynamic Footer Socials & Contacts, Start Project Brief, Video Showcase & Blog Sync
 (function () {
   function initMobileNav() {
     const menuToggle = document.getElementById("menuToggle");
@@ -67,13 +67,42 @@
 
   function populateBriefProductionTypes() {
     const typeSelect = document.getElementById("briefProductionType");
-    if (!typeSelect || typeof getVideoTypes !== "function") return;
-    const types = getVideoTypes();
-    if (!types.length) {
-      typeSelect.innerHTML = `<option value="General">General</option>`;
-      return;
+    if (typeSelect && typeof getVideoTypes === "function") {
+      const types = getVideoTypes();
+      if (!types.length) {
+        typeSelect.innerHTML = `<option value="General">General</option>`;
+      } else {
+        typeSelect.innerHTML = types.map((t) => `<option value="${t}">${t}</option>`).join("");
+      }
     }
-    typeSelect.innerHTML = types.map((t) => `<option value="${t}">${t}</option>`).join("");
+
+    const domainSelect = document.getElementById("briefBusinessDomain");
+    if (domainSelect && typeof getBusinessDomains === "function") {
+      const domains = getBusinessDomains();
+      if (!domains.length) {
+        domainSelect.innerHTML = `<option value="General Business">General Business</option>`;
+      } else {
+        domainSelect.innerHTML = domains.map((d) => `<option value="${d}">${d}</option>`).join("");
+      }
+    }
+
+    const countrySelect = document.getElementById("briefCountryCode");
+    if (countrySelect && typeof MIDDLE_EAST_GULF_COUNTRIES !== "undefined") {
+      const currentVal = countrySelect.value || "Egypt";
+      countrySelect.innerHTML = MIDDLE_EAST_GULF_COUNTRIES
+        .map(
+          (c) =>
+            `<option value="${c.name}" data-dial="${c.dialCode}" ${c.name === currentVal ? "selected" : ""}>${c.flag} ${c.name} (${c.dialCode})</option>`
+        )
+        .join("");
+    }
+  }
+
+  function sanitizePhoneNumberInput(input) {
+    if (!input) return;
+    let cleaned = input.value.replace(/\D+/g, "");
+    cleaned = cleaned.replace(/^0+/, "");
+    input.value = cleaned;
   }
 
   function initInquiryDrawer() {
@@ -82,8 +111,23 @@
     const closeBtn = document.getElementById("closeCart");
     const triggers = document.querySelectorAll("[data-open-brief]");
     const form = document.getElementById("briefQuickForm");
+    const phoneInput = document.getElementById("briefPhone");
+    const countrySelect = document.getElementById("briefCountryCode");
 
     populateBriefProductionTypes();
+
+    if (phoneInput) {
+      phoneInput.addEventListener("input", () => {
+        sanitizePhoneNumberInput(phoneInput);
+        phoneInput.setCustomValidity("");
+      });
+    }
+
+    if (countrySelect && phoneInput) {
+      countrySelect.addEventListener("change", () => {
+        sanitizePhoneNumberInput(phoneInput);
+      });
+    }
 
     const openDrawer = () => {
       if (!drawer) return;
@@ -108,22 +152,44 @@
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const nameInput = document.getElementById("briefName");
-        const phoneInput = document.getElementById("briefPhone");
         const emailInput = document.getElementById("briefEmail");
+        const domainInput = document.getElementById("briefBusinessDomain");
         const typeInput = document.getElementById("briefProductionType");
         const briefInput = document.getElementById("briefText");
+
+        sanitizePhoneNumberInput(phoneInput);
+
+        if (!phoneInput || !phoneInput.value || /^[1-9]\d{4,14}$/.test(phoneInput.value) === false) {
+          if (phoneInput) {
+            phoneInput.setCustomValidity("Enter digits only without a leading 0.");
+            phoneInput.reportValidity();
+          }
+          return;
+        }
+        phoneInput.setCustomValidity("");
 
         if (!emailInput.checkValidity()) {
           emailInput.reportValidity();
           return;
         }
 
+        const selectedCountry =
+          countrySelect && typeof getCountryByName === "function"
+            ? getCountryByName(countrySelect.value)
+            : { name: "Egypt", dialCode: "+20", flag: "🇪🇬" };
+
+        const fullPhone = `${selectedCountry.dialCode} ${phoneInput.value}`;
         const nowTs = Date.now();
         const newBrief = {
           id: "BR-" + Math.floor(10000 + Math.random() * 90000),
           name: nameInput.value.trim(),
-          phoneWhatsApp: phoneInput.value.trim(),
+          country: selectedCountry.name,
+          countryFlag: selectedCountry.flag,
+          dialCode: selectedCountry.dialCode,
+          phoneLocal: phoneInput.value,
+          phoneWhatsApp: fullPhone,
           email: emailInput.value.trim(),
+          businessDomain: domainInput ? domainInput.value : "",
           productionType: typeInput ? typeInput.value : "",
           brief: briefInput.value.trim(),
           status: "New",
@@ -150,6 +216,46 @@
         }, 1500);
       });
     }
+  }
+
+  function buildFormattedContactsHTML(activeContacts, includeListWrapper) {
+    const phones = activeContacts.filter((c) => c.type === "phone");
+    const emails = activeContacts.filter((c) => c.type === "email");
+    const addresses = activeContacts.filter((c) => c.type === "address");
+
+    const lines = [];
+
+    addresses.forEach((addr, idx) => {
+      const roleTag = idx === 0 ? "Headquarter" : `Branch ${idx}`;
+      const title = addr.label ? `${addr.label} (${roleTag})` : roleTag;
+      lines.push(`<li><strong>${title}:</strong> ${addr.value}</li>`);
+    });
+
+    phones.forEach((ph, idx) => {
+      const title = ph.label || (phones.length > 1 ? `Phone ${idx + 1}` : "Phone");
+      const hrefVal = String(ph.value || "").replace(/[^\d+]/g, "");
+      const flagPrefix = ph.flag ? `${ph.flag} ` : "";
+      lines.push(`<li><strong>${title}:</strong> ${flagPrefix}<a href="tel:${hrefVal}">${ph.value}</a></li>`);
+    });
+
+    emails.forEach((em, idx) => {
+      const title = em.label || (emails.length > 1 ? `Email ${idx + 1}` : "Email");
+      lines.push(`<li><strong>${title}:</strong> <a href="mailto:${em.value}">${em.value}</a></li>`);
+    });
+
+    if (includeListWrapper) {
+      return lines.join("");
+    }
+    return lines.join("");
+  }
+
+  function renderDynamicContacts() {
+    if (typeof getContacts !== "function") return;
+    const activeContacts = getContacts().filter((c) => c.active !== false);
+
+    document.querySelectorAll("[data-dynamic-contacts]").forEach((container) => {
+      container.innerHTML = buildFormattedContactsHTML(activeContacts, true);
+    });
   }
 
   function renderDynamicFooterSocials() {
@@ -184,6 +290,8 @@
         )
         .join("");
     });
+
+    renderDynamicContacts();
   }
 
   function renderLandingArticles() {
@@ -319,6 +427,7 @@
   window.addEventListener("triera:storage-updated", syncAllDynamicSections);
 
   window.renderDynamicFooterSocials = renderDynamicFooterSocials;
+  window.renderDynamicContacts = renderDynamicContacts;
   window.populateBriefProductionTypes = populateBriefProductionTypes;
   window.renderLandingArticles = renderLandingArticles;
 })();
