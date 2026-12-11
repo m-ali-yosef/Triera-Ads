@@ -21,7 +21,7 @@
       border-radius: var(--radius, 0.75rem);
       min-height: 27rem;
       height: 27rem;
-      background: #1B365D;
+      background: linear-gradient(135deg, #122540 0%, #1B365D 65%, #274B7A 100%);
       box-shadow: 0 16px 36px rgba(27, 54, 93, 0.14);
     }
     @media (min-width: 720px) {
@@ -35,6 +35,7 @@
       inset: 0 !important;
       width: 100% !important;
       height: 100% !important;
+      background-color: #1B365D !important;
       background-position: center !important;
       background-size: cover !important;
       background-repeat: no-repeat !important;
@@ -56,9 +57,9 @@
       inset: 0;
       background: linear-gradient(
         to top,
-        rgba(18, 37, 64, 0.95) 12%,
-        rgba(27, 54, 93, 0.62) 60%,
-        rgba(27, 54, 93, 0.30)
+        rgba(18, 37, 64, 0.92) 12%,
+        rgba(27, 54, 93, 0.52) 58%,
+        rgba(27, 54, 93, 0.22)
       );
       z-index: 1;
     }
@@ -130,13 +131,9 @@
     }
     .phone-field-row {
       display: grid;
-      grid-template-columns: 11.5rem 1fr;
+      grid-template-columns: 3.4rem 1fr;
       gap: 0.45rem;
-    }
-    @media (max-width: 480px) {
-      .phone-field-row {
-        grid-template-columns: 1fr;
-      }
+      align-items: center;
     }
     .footer ul li {
       margin-bottom: 0.45rem;
@@ -161,9 +158,8 @@
 
       <nav class="nav" aria-label="Main Navigation">
         <a href="index.html" class="is-active">Home</a>
-        <a href="blog.html">Blog</a>
-        <a href="articles.html">Insights</a>
-        <a href="about.html">About & Contact</a>
+        <a href="articles.html">Articles</a>
+        <a href="about.html">About</a>
       </nav>
 
       <div class="header__actions">
@@ -183,9 +179,8 @@
   <div class="nav-overlay" id="navOverlay"></div>
   <nav class="mobile-nav" id="mobileNav" aria-label="Mobile Navigation">
     <a href="index.html" class="is-active">Home</a>
-    <a href="blog.html">Blog</a>
-    <a href="articles.html">Insights</a>
-    <a href="about.html">About & Contact</a>
+    <a href="articles.html">Articles</a>
+    <a href="about.html">About</a>
   </nav>
 
   <main id="main">
@@ -193,7 +188,7 @@
     <section class="hero">
       <div class="container">
         <div class="hero__slider" id="heroSlider" aria-label="Featured Highlights">
-          <div class="hero__slide is-active" style="background-image: url('https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1600&q=80');">
+          <div class="hero__slide is-active" style="background-image: url('images/5.jpeg');">
             <div class="hero__content">
               <span class="eyebrow">Triera Ads</span>
               <h1>From Concept to Screen.</h1>
@@ -205,61 +200,26 @@
             </div>
           </div>
 
-          <div class="hero__slide" style="background-image: url('https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1600&q=80');">
+          <div class="hero__slide" style="background-image: url('images/6.jpeg');">
             <div class="hero__content">
               <span class="eyebrow">Stories to Films</span>
               <h1>Narratives Built for the Screen.</h1>
               <p>Transforming stories and creative concepts into visual productions with cohesive pacing, tone, and identity.</p>
               <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
                 <a href="#videoShowcaseSection" class="btn btn--gold">Explore Videos</a>
-                <a href="blog.html" class="btn btn--ghost">Read Blog</a>
+                <a href="articles.html" class="btn btn--ghost">Read Articles</a>
               </div>
             </div>
           </div>
 
-          <div class="hero__slide hero__slide--camera" style="background-image: url('https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=1600&q=80');">
-            <div class="hero__slide-layout">
-              <div class="hero__content">
-                <span class="eyebrow">Three Arcs Identity</span>
-                <h1>Past Legacy. Present Power. Future Vision.</h1>
-                <p>Every frame honors roots, reflects current strength, and points clearly toward strategic goals ahead.</p>
-                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                  <button type="button" class="btn btn--gold" data-open-brief>Start Project</button>
-                  <a href="about.html" class="btn btn--ghost">About & Contact</a>
-                </div>
-              </div>
-
-              <div class="hero__visual" aria-hidden="true">
-                <svg class="hero__camera-svg" viewBox="0 0 360 250" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="20" y="18" width="320" height="214" rx="22" fill="rgba(18, 37, 64, 0.78)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="1.5"/>
-                  <rect x="44" y="34" width="272" height="16" rx="5" fill="rgba(255, 255, 255, 0.08)"/>
-                  <rect x="60" y="38" width="14" height="8" rx="2" fill="#C59B5F"/>
-                  <rect x="92" y="38" width="14" height="8" rx="2" fill="#93C5FD"/>
-                  <rect x="124" y="38" width="14" height="8" rx="2" fill="#FFFFFF"/>
-                  <rect x="156" y="38" width="14" height="8" rx="2" fill="#C59B5F"/>
-                  <rect x="188" y="38" width="14" height="8" rx="2" fill="#93C5FD"/>
-                  <rect x="220" y="38" width="14" height="8" rx="2" fill="#FFFFFF"/>
-                  <rect x="252" y="38" width="14" height="8" rx="2" fill="#C59B5F"/>
-
-                  <rect x="64" y="76" width="166" height="106" rx="16" fill="#1B365D" stroke="#C59B5F" stroke-width="2.2"/>
-                  <path d="M230 92 L266 80 L266 176 L230 164 Z" fill="rgba(27, 54, 93, 0.9)" stroke="#93C5FD" stroke-width="2" stroke-linejoin="round"/>
-                  <line x1="276" y1="90" x2="296" y2="84" stroke="#C59B5F" stroke-width="2.2" stroke-linecap="round"/>
-                  <line x1="278" y1="128" x2="306" y2="128" stroke="#93C5FD" stroke-width="2.2" stroke-linecap="round"/>
-                  <line x1="276" y1="166" x2="296" y2="172" stroke="#C59B5F" stroke-width="2.2" stroke-linecap="round"/>
-
-                  <circle cx="147" cy="129" r="37" fill="#122540" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
-                  <circle cx="147" cy="129" r="26" fill="#1B365D" stroke="#93C5FD" stroke-width="1.6" stroke-dasharray="6 4"/>
-                  <path d="M126 141 C126 119, 168 119, 168 141" stroke="#C59B5F" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M133 141 C133 127, 161 127, 161 141" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
-                  <path d="M140 141 C140 134, 154 134, 154 141" stroke="#93C5FD" stroke-width="2.2" stroke-linecap="round"/>
-
-                  <circle cx="88" cy="96" r="5" fill="#C59B5F"/>
-                  <rect x="102" y="92" width="44" height="8" rx="4" fill="rgba(255,255,255,0.16)"/>
-
-                  <rect x="44" y="200" width="272" height="10" rx="5" fill="rgba(255, 255, 255, 0.1)"/>
-                  <rect x="44" y="200" width="152" height="10" rx="5" fill="#C59B5F"/>
-                  <circle cx="196" cy="205" r="7" fill="#FFFFFF" stroke="#1B365D" stroke-width="2"/>
-                </svg>
+          <div class="hero__slide" style="background-image: url('images/7.jpeg');">
+            <div class="hero__content">
+              <span class="eyebrow">Three Arcs Identity</span>
+              <h1>Past Legacy. Present Power. Future Vision.</h1>
+              <p>Every frame honors roots, reflects current strength, and points clearly toward strategic goals ahead.</p>
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn--gold" data-open-brief>Start Project</button>
+                <a href="about.html" class="btn btn--ghost">About</a>
               </div>
             </div>
           </div>
@@ -283,26 +243,23 @@
           <div>
             <span class="badge">Video Library</span>
             <h2>Featured Videos</h2>
-            <p class="muted">Sorted newest to oldest by default. Filter by type or date range.</p>
+            <p class="muted">Sorted newest to oldest by default. Filter by video style or business domain.</p>
           </div>
         </div>
 
         <div class="video-filter-bar" aria-label="Video Filter Controls">
           <div class="filter-field">
-            <label for="videoTypeFilter">Type</label>
+            <label for="videoTypeFilter">Video Style</label>
             <select id="videoTypeFilter">
               <option value="all">All Types</option>
             </select>
           </div>
 
           <div class="filter-field">
-            <label for="videoDateFrom">From Date</label>
-            <input type="date" id="videoDateFrom">
-          </div>
-
-          <div class="filter-field">
-            <label for="videoDateTo">To Date</label>
-            <input type="date" id="videoDateTo">
+            <label for="videoDomainFilter">Business Domains</label>
+            <select id="videoDomainFilter">
+              <option value="all">All Businesses</option>
+            </select>
           </div>
 
           <div>
@@ -354,15 +311,15 @@
       </div>
     </section>
 
-    <!-- Blog & Insights -->
+    <!-- Articles -->
     <section class="section section--alt">
       <div class="container">
         <div class="section__head">
           <div>
-            <h2>Latest from the Blog</h2>
+            <h2>Latest from Articles</h2>
             <p class="muted">Notes on creative direction, AI video, and visual storytelling.</p>
           </div>
-          <a href="blog.html" class="btn btn--ghost btn--sm">All Posts</a>
+          <a href="articles.html" class="btn btn--ghost btn--sm">All Articles</a>
         </div>
         <div class="grid grid--3" id="articlesGrid"></div>
       </div>
@@ -385,13 +342,13 @@
         <div>
           <label for="briefPhone" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Phone / WhatsApp</label>
           <div class="phone-field-row">
-            <select id="briefCountryCode" aria-label="Country Dial Code" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff;"></select>
+            <select id="briefCountryCode" aria-label="Country" required style="width:3.4rem; padding:0.55rem 0.25rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff; text-align:center; font-size:1.1rem;"></select>
             <input type="text" id="briefPhone" inputmode="numeric" pattern="[1-9][0-9]{4,14}" placeholder="1012345678" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);">
           </div>
           <small class="muted" style="font-size:0.76rem;">Digits only; do not start with 0.</small>
         </div>
         <div>
-          <label for="briefEmail" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Email</label>
+          <label for="briefEmail" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Email Address</label>
           <input type="email" id="briefEmail" placeholder="name@example.com" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);">
         </div>
         <div>
@@ -399,7 +356,7 @@
           <select id="briefBusinessDomain" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff;"></select>
         </div>
         <div>
-          <label for="briefProductionType" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Production Type</label>
+          <label for="briefProductionType" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Video Style</label>
           <select id="briefProductionType" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff;"></select>
         </div>
         <div>
@@ -426,9 +383,8 @@
           <h3>Navigation</h3>
           <ul>
             <li><a href="index.html">Home</a></li>
-            <li><a href="blog.html">Blog</a></li>
-            <li><a href="articles.html">Insights</a></li>
-            <li><a href="about.html">About & Contact</a></li>
+            <li><a href="articles.html">Articles</a></li>
+            <li><a href="about.html">About</a></li>
           </ul>
         </div>
 

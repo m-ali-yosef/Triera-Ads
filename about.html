@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About & Contact — Triera Ads</title>
+  <title>About — Triera Ads</title>
   <meta name="description" content="Learn about Triera Ads in 1st Settlement, Cairo, and our Three-Arc identity philosophy.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,38 +18,8 @@
       object-fit: cover;
       border-radius: var(--radius, 0.75rem);
       margin: 2rem 0;
+      background: linear-gradient(135deg, #122540 0%, #1B365D 65%, #274B7A 100%);
       box-shadow: 0 12px 32px rgba(27, 54, 93, 0.12);
-    }
-    .social-links-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1rem;
-    }
-    .social-link-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.55rem 1rem;
-      border-radius: var(--radius-sm, 0.45rem);
-      background: #FFFFFF;
-      border: 1px solid var(--line);
-      color: var(--navy);
-      font-weight: 700;
-      font-size: 0.88rem;
-      transition: all 0.2s ease;
-    }
-    .social-link-badge:hover {
-      background: var(--navy);
-      color: #FFFFFF;
-      border-color: var(--navy);
-    }
-    .social-link-badge svg,
-    .social-link-badge img {
-      width: 1.2rem;
-      height: 1.2rem;
-      object-fit: contain;
-      fill: currentColor;
     }
     .chatbot-card {
       background: #FFFFFF;
@@ -146,12 +116,13 @@
 
       <nav class="nav" aria-label="Main Navigation">
         <a href="index.html">Home</a>
-        <a href="blog.html">Blog</a>
-        <a href="articles.html">Insights</a>
-        <a href="about.html" class="is-active">About & Contact</a>
+        <a href="articles.html">Articles</a>
+        <a href="about.html" class="is-active">About</a>
       </nav>
 
       <div class="header__actions">
+        <button type="button" class="btn btn--primary btn--sm" data-open-brief>Start Project</button>
+
         <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-label="Toggle navigation">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -166,9 +137,8 @@
   <div class="nav-overlay" id="navOverlay"></div>
   <nav class="mobile-nav" id="mobileNav" aria-label="Mobile Navigation">
     <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
-    <a href="articles.html">Insights</a>
-    <a href="about.html" class="is-active">About & Contact</a>
+    <a href="articles.html">Articles</a>
+    <a href="about.html" class="is-active">About</a>
   </nav>
 
   <main id="main" class="section">
@@ -179,7 +149,7 @@
         <p>Triera Ads is a creative studio focused on AI Video Ads, Stories to Films, and Creative Content. Every ad or video for any organization authentically expresses its identity across three dimensions: Legacy of the Past, Power of the Present, and Vision of the Future.</p>
       </header>
 
-      <img class="about-hero-img" src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=2000&q=85" alt="Triera Ads Studio">
+      <img class="about-hero-img" id="aboutHeroImg" src="images/8.jpeg" alt="Triera Ads Studio">
 
       <div class="benefits" style="margin-bottom: 3.5rem;">
         <div class="benefit">
@@ -210,10 +180,7 @@
           <h2>Contact Triera Ads</h2>
           <p class="muted" style="margin: 0.5rem 0 1.5rem;">Reach out for creative collaborations, video showcases, or inquiries.</p>
 
-          <ul class="benefits-list" data-dynamic-contacts style="margin-bottom: 2rem;"></ul>
-
-          <h3>Channels</h3>
-          <div class="social-links-row" id="aboutSocialLinks"></div>
+          <ul class="benefits-list" data-dynamic-contacts></ul>
         </div>
 
         <div class="chatbot-card">
@@ -221,12 +188,12 @@
           <p class="muted">Triera Ads chat assistant</p>
 
           <div class="chat-box" id="chatBox">
-            <div class="chat-message bot">مرحبا بك في Triera Ads، كيف يمكننا مساعدتك اليوم؟</div>
+            <div class="chat-message bot">Welcome to Triera Ads. How can we help you today?</div>
           </div>
 
           <div class="chat-input-area">
-            <input type="text" id="chatInput" placeholder="اكتب استفسارك هنا...">
-            <button type="button" id="sendBtn">إرسال</button>
+            <input type="text" id="chatInput" placeholder="Type your inquiry here...">
+            <button type="button" id="sendBtn">Send</button>
           </div>
         </div>
       </div>
@@ -246,9 +213,8 @@
           <h3>Navigation</h3>
           <ul>
             <li><a href="index.html">Home</a></li>
-            <li><a href="blog.html">Blog</a></li>
-            <li><a href="articles.html">Insights</a></li>
-            <li><a href="about.html">About & Contact</a></li>
+            <li><a href="articles.html">Articles</a></li>
+            <li><a href="about.html">About</a></li>
           </ul>
         </div>
 
@@ -267,21 +233,6 @@
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script>
-    function renderAboutSocialBadges() {
-      const container = document.getElementById("aboutSocialLinks");
-      if (!container || typeof getSocialChannels !== "function") return;
-      const active = getSocialChannels().filter((c) => c.active !== false);
-      container.innerHTML = active
-        .map(
-          (ch) => `
-          <a href="${ch.url}" target="_blank" rel="noopener" class="social-link-badge">
-            ${renderSocialIconHTML(ch)}
-            <span>${ch.name}</span>
-          </a>`
-        )
-        .join("");
-    }
-
     function appendMessage(text, sender) {
       const chatBox = document.getElementById("chatBox");
       const msgDiv = document.createElement("div");
@@ -302,7 +253,7 @@
       appendMessage(text, "user");
       chatInput.value = "";
 
-      const loadingId = appendMessage("جارٍ صياغة الرد...", "bot");
+      const loadingId = appendMessage("Drafting response...", "bot");
       const webhookUrl = "https://n8n.3wda.cloud/webhook/05420b03-a672-46ca-bf2c-fff43a71ba7e";
 
       try {
@@ -320,17 +271,20 @@
           data.text ||
           data.response ||
           (Array.isArray(data) ? data[0].output : null) ||
-          "مرحبا بك في Triera Ads، كيف يمكننا مساعدتك اليوم؟";
+          "Welcome to Triera Ads. How can we help you today?";
         appendMessage(botReply, "bot");
       } catch (error) {
         const loadingElement = document.getElementById(loadingId);
         if (loadingElement) loadingElement.remove();
-        appendMessage("مرحبا بك في Triera Ads، كيف يمكننا مساعدتك اليوم؟", "bot");
+        appendMessage("Welcome to Triera Ads. How can we help you today?", "bot");
       }
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      renderAboutSocialBadges();
+      const aboutImg = document.getElementById("aboutHeroImg");
+      if (aboutImg && typeof window.attachImageFallback === "function") {
+        window.attachImageFallback(aboutImg);
+      }
       const sendBtn = document.getElementById("sendBtn");
       const chatInput = document.getElementById("chatInput");
       if (sendBtn) sendBtn.addEventListener("click", handleSendMessage);

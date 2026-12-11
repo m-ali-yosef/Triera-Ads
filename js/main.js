@@ -1,5 +1,204 @@
-// Triera Ads — Global UI, Dynamic Footer Socials & Contacts, Start Project Brief, Video Showcase & Blog Sync
+// Triera Ads — Global UI, Dynamic Footer Socials & Contacts, Start Project Brief, Video Showcase & Articles Sync
 (function () {
+  const fallbackImgUrl =
+    typeof FALLBACK_MEDIA_IMAGE !== "undefined" ? FALLBACK_MEDIA_IMAGE : "";
+
+  function isAdminPortalPage() {
+    const path = String(window.location.pathname || "").toLowerCase();
+    return path.endsWith("/admin.html") || path.endsWith("admin.html") || Boolean(document.getElementById("adminLoginGate"));
+  }
+
+  function attachImageFallback(imgEl) {
+    if (!imgEl || !fallbackImgUrl) return;
+    if (!imgEl.dataset.fallbackBound) {
+      imgEl.dataset.fallbackBound = "true";
+      imgEl.addEventListener("error", () => {
+        if (imgEl.src !== fallbackImgUrl) {
+          imgEl.src = fallbackImgUrl;
+        }
+      });
+    }
+    if (imgEl.complete && imgEl.naturalWidth === 0 && imgEl.src !== fallbackImgUrl) {
+      imgEl.src = fallbackImgUrl;
+    }
+  }
+
+  function initImageFallbacks() {
+    document.querySelectorAll("img").forEach((img) => attachImageFallback(img));
+
+    const slideImgs =
+      typeof HERO_SLIDE_IMAGES !== "undefined" && Array.isArray(HERO_SLIDE_IMAGES)
+        ? HERO_SLIDE_IMAGES
+        : [];
+
+    document.querySelectorAll(".hero__slide").forEach((slide, idx) => {
+      const candidateUrl = slideImgs[idx];
+      if (!candidateUrl || !fallbackImgUrl) return;
+      const probe = new Image();
+      probe.onerror = () => {
+        slide.style.backgroundImage = `url('${fallbackImgUrl}')`;
+      };
+      probe.src = candidateUrl;
+    });
+  }
+
+  async function hydrateIDBVideoElements(rootEl) {
+    if (!rootEl || typeof getVideoBlobUrlFromIDB !== "function") return;
+    const videoEls = rootEl.querySelectorAll("video[data-video-src]");
+    for (const vid of videoEls) {
+      const rawSrc = vid.getAttribute("data-video-src") || "";
+      if (!rawSrc) continue;
+      if (rawSrc.startsWith("idb://")) {
+        const objectUrl = await getVideoBlobUrlFromIDB(rawSrc);
+        if (objectUrl) {
+          vid.src = objectUrl;
+        }
+      } else if (vid.getAttribute("src") !== rawSrc) {
+        vid.src = rawSrc;
+      }
+    }
+  }
+
+  function buildUnionCategoryList(activeList, extraValues) {
+    const seen = new Set();
+    const result = [];
+    const addVal = (val) => {
+      const clean = String(val || "").trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        result.push(clean);
+      }
+    };
+    (Array.isArray(activeList) ? activeList : []).forEach(addVal);
+    (Array.isArray(extraValues) ? extraValues : []).forEach(addVal);
+    return result;
+  }
+
+  function attachCompactFlagSelectBehavior(selectEl) {
+    if (!selectEl || selectEl.dataset.flagBehaviorBound) return;
+    selectEl.dataset.flagBehaviorBound = "true";
+
+    const syncClosedLabel = () => {
+      const countries = typeof MIDDLE_EAST_GULF_COUNTRIES !== "undefined" ? MIDDLE_EAST_GULF_COUNTRIES : [];
+      Array.from(selectEl.options).forEach((opt) => {
+        const c = countries.find((item) => item.name === opt.value);
+        if (c) {
+          opt.textContent = `${c.flag} ${c.name} (${c.dialCode})`;
+        }
+      });
+      const selectedOpt = selectEl.options[selectEl.selectedIndex];
+      if (selectedOpt) {
+        const c = countries.find((item) => item.name === selectedOpt.value);
+        if (c) {
+          selectedOpt.textContent = c.flag;
+        }
+      }
+    };
+
+    const expandOptions = () => {
+      const countries = typeof MIDDLE_EAST_GULF_COUNTRIES !== "undefined" ? MIDDLE_EAST_GULF_COUNTRIES : [];
+      Array.from(selectEl.options).forEach((opt) => {
+        const c = countries.find((item) => item.name === opt.value);
+        if (c) {
+          opt.textContent = `${c.flag} ${c.name} (${c.dialCode})`;
+        }
+      });
+    };
+
+    selectEl.addEventListener("mousedown", expandOptions);
+    selectEl.addEventListener("focus", expandOptions);
+    selectEl.addEventListener("change", () => {
+      syncClosedLabel();
+      selectEl.blur();
+    });
+    selectEl.addEventListener("blur", syncClosedLabel);
+
+    syncClosedLabel();
+  }
+
+  function ensureBriefDrawerMarkup() {
+    if (document.getElementById("cartDrawer") && document.getElementById("drawerOverlay")) {
+      return;
+    }
+
+    const overlay = document.createElement("div");
+    overlay.className = "drawer-overlay";
+    overlay.id = "drawerOverlay";
+
+    const drawer = document.createElement("aside");
+    drawer.className = "cart-drawer";
+    drawer.id = "cartDrawer";
+    drawer.setAttribute("aria-label", "Start Project");
+    drawer.setAttribute("aria-hidden", "true");
+    drawer.innerHTML = `
+      <div class="cart-drawer__head">
+        <h3>Start Project</h3>
+        <button type="button" class="icon-btn" id="closeCart" aria-label="Close drawer">✕</button>
+      </div>
+      <div class="cart-drawer__list">
+        <form id="briefQuickForm" style="display:grid; gap:0.85rem;">
+          <div>
+            <label for="briefName" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Name</label>
+            <input type="text" id="briefName" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);">
+          </div>
+          <div>
+            <label for="briefPhone" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Phone / WhatsApp</label>
+            <div class="phone-field-row" style="display:grid; grid-template-columns:3.4rem 1fr; gap:0.45rem; align-items:center;">
+              <select id="briefCountryCode" aria-label="Country" required style="width:3.4rem; padding:0.55rem 0.25rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff; text-align:center; font-size:1.1rem;"></select>
+              <input type="text" id="briefPhone" inputmode="numeric" pattern="[1-9][0-9]{4,14}" placeholder="1012345678" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);">
+            </div>
+            <small class="muted" style="font-size:0.76rem;">Digits only; do not start with 0.</small>
+          </div>
+          <div>
+            <label for="briefEmail" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Email Address</label>
+            <input type="email" id="briefEmail" placeholder="name@example.com" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);">
+          </div>
+          <div>
+            <label for="briefBusinessDomain" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Business Domain</label>
+            <select id="briefBusinessDomain" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff;"></select>
+          </div>
+          <div>
+            <label for="briefProductionType" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Video Style</label>
+            <select id="briefProductionType" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff;"></select>
+          </div>
+          <div>
+            <label for="briefText" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Brief</label>
+            <textarea id="briefText" rows="3" required style="width:100%; padding:0.6rem; border:1px solid var(--line); border-radius:var(--radius-sm);"></textarea>
+          </div>
+          <button type="submit" class="btn btn--primary">Send</button>
+          <p id="briefFormStatus" style="display:none; color:#065F46; font-weight:700; font-size:0.88rem;"></p>
+        </form>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    document.body.appendChild(drawer);
+  }
+
+  function ensureHeaderStartProjectButton() {
+    if (isAdminPortalPage()) {
+      document.querySelectorAll(".header__actions [data-open-brief]").forEach((btn) => btn.remove());
+      return;
+    }
+
+    document.querySelectorAll(".header__actions").forEach((actionsBox) => {
+      if (actionsBox.querySelector("[data-open-brief]")) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn--primary btn--sm";
+      btn.setAttribute("data-open-brief", "");
+      btn.textContent = "Start Project";
+      const menuBtn = actionsBox.querySelector(".menu-btn");
+      if (menuBtn) {
+        actionsBox.insertBefore(btn, menuBtn);
+      } else {
+        actionsBox.appendChild(btn);
+      }
+    });
+  }
+
   function initMobileNav() {
     const menuToggle = document.getElementById("menuToggle");
     const mobileNav = document.getElementById("mobileNav");
@@ -67,22 +266,30 @@
 
   function populateBriefProductionTypes() {
     const typeSelect = document.getElementById("briefProductionType");
-    if (typeSelect && typeof getVideoTypes === "function") {
-      const types = getVideoTypes();
-      if (!types.length) {
-        typeSelect.innerHTML = `<option value="General">General</option>`;
+    if (typeSelect && typeof getVideoStyles === "function") {
+      const currentVal = typeSelect.value;
+      const styles = getVideoStyles();
+      if (!styles.length) {
+        typeSelect.innerHTML = `<option value="">Select Video Style</option>`;
       } else {
-        typeSelect.innerHTML = types.map((t) => `<option value="${t}">${t}</option>`).join("");
+        typeSelect.innerHTML = styles.map((t) => `<option value="${t}">${t}</option>`).join("");
+        if (currentVal && Array.from(typeSelect.options).some((o) => o.value === currentVal)) {
+          typeSelect.value = currentVal;
+        }
       }
     }
 
     const domainSelect = document.getElementById("briefBusinessDomain");
     if (domainSelect && typeof getBusinessDomains === "function") {
+      const currentVal = domainSelect.value;
       const domains = getBusinessDomains();
       if (!domains.length) {
-        domainSelect.innerHTML = `<option value="General Business">General Business</option>`;
+        domainSelect.innerHTML = `<option value="">Select Business Domain</option>`;
       } else {
         domainSelect.innerHTML = domains.map((d) => `<option value="${d}">${d}</option>`).join("");
+        if (currentVal && Array.from(domainSelect.options).some((o) => o.value === currentVal)) {
+          domainSelect.value = currentVal;
+        }
       }
     }
 
@@ -95,6 +302,12 @@
             `<option value="${c.name}" data-dial="${c.dialCode}" ${c.name === currentVal ? "selected" : ""}>${c.flag} ${c.name} (${c.dialCode})</option>`
         )
         .join("");
+      attachCompactFlagSelectBehavior(countrySelect);
+      const selectedOpt = countrySelect.options[countrySelect.selectedIndex];
+      const matched = MIDDLE_EAST_GULF_COUNTRIES.find((c) => c.name === (selectedOpt ? selectedOpt.value : "Egypt"));
+      if (selectedOpt && matched) {
+        selectedOpt.textContent = matched.flag;
+      }
     }
   }
 
@@ -106,6 +319,9 @@
   }
 
   function initInquiryDrawer() {
+    ensureBriefDrawerMarkup();
+    ensureHeaderStartProjectButton();
+
     const drawer = document.getElementById("cartDrawer");
     const overlay = document.getElementById("drawerOverlay");
     const closeBtn = document.getElementById("closeCart");
@@ -159,6 +375,11 @@
 
         sanitizePhoneNumberInput(phoneInput);
 
+        if (!nameInput || !nameInput.value.trim()) {
+          if (nameInput) nameInput.reportValidity();
+          return;
+        }
+
         if (!phoneInput || !phoneInput.value || /^[1-9]\d{4,14}$/.test(phoneInput.value) === false) {
           if (phoneInput) {
             phoneInput.setCustomValidity("Enter digits only without a leading 0.");
@@ -168,8 +389,23 @@
         }
         phoneInput.setCustomValidity("");
 
-        if (!emailInput.checkValidity()) {
-          emailInput.reportValidity();
+        if (!emailInput || !emailInput.checkValidity()) {
+          if (emailInput) emailInput.reportValidity();
+          return;
+        }
+
+        if (!domainInput || !domainInput.value) {
+          if (domainInput) domainInput.reportValidity();
+          return;
+        }
+
+        if (!typeInput || !typeInput.value) {
+          if (typeInput) typeInput.reportValidity();
+          return;
+        }
+
+        if (!briefInput || !briefInput.value.trim()) {
+          if (briefInput) briefInput.reportValidity();
           return;
         }
 
@@ -180,8 +416,15 @@
 
         const fullPhone = `${selectedCountry.dialCode} ${phoneInput.value}`;
         const nowTs = Date.now();
+        const existingList = typeof getInquiries === "function" ? getInquiries() : [];
+        const uniqueId =
+          typeof generateSecureBriefId === "function"
+            ? generateSecureBriefId(existingList)
+            : `TR-${nowTs.toString(36).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`;
+
         const newBrief = {
-          id: "BR-" + Math.floor(10000 + Math.random() * 90000),
+          id: uniqueId,
+          source: "Client",
           name: nameInput.value.trim(),
           country: selectedCountry.name,
           countryFlag: selectedCountry.flag,
@@ -189,36 +432,39 @@
           phoneLocal: phoneInput.value,
           phoneWhatsApp: fullPhone,
           email: emailInput.value.trim(),
-          businessDomain: domainInput ? domainInput.value : "",
-          productionType: typeInput ? typeInput.value : "",
+          businessDomain: domainInput.value,
+          videoStyle: typeInput.value,
+          productionType: typeInput.value,
           brief: briefInput.value.trim(),
           status: "New",
           submittedDate: new Date(nowTs).toISOString().slice(0, 10),
           submittedTimestamp: nowTs
         };
 
-        if (typeof getInquiries === "function" && typeof saveInquiries === "function") {
-          const list = getInquiries();
-          list.unshift(newBrief);
-          saveInquiries(list);
+        if (typeof saveInquiries === "function") {
+          const saved = saveInquiries([newBrief, ...existingList]);
+          if (!saved) {
+            alert("Unable to save project request due to browser storage limits.");
+            return;
+          }
         }
 
         const statusEl = document.getElementById("briefFormStatus");
         if (statusEl) {
           statusEl.style.display = "block";
-          statusEl.textContent = "Sent successfully.";
+          statusEl.textContent = `Sent successfully (ID: ${newBrief.id}).`;
         }
         form.reset();
         populateBriefProductionTypes();
         setTimeout(() => {
           if (statusEl) statusEl.style.display = "none";
           closeDrawer();
-        }, 1500);
+        }, 1600);
       });
     }
   }
 
-  function buildFormattedContactsHTML(activeContacts, includeListWrapper) {
+  function buildFormattedContactsHTML(activeContacts) {
     const phones = activeContacts.filter((c) => c.type === "phone");
     const emails = activeContacts.filter((c) => c.type === "email");
     const addresses = activeContacts.filter((c) => c.type === "address");
@@ -243,9 +489,6 @@
       lines.push(`<li><strong>${title}:</strong> <a href="mailto:${em.value}">${em.value}</a></li>`);
     });
 
-    if (includeListWrapper) {
-      return lines.join("");
-    }
     return lines.join("");
   }
 
@@ -254,7 +497,7 @@
     const activeContacts = getContacts().filter((c) => c.active !== false);
 
     document.querySelectorAll("[data-dynamic-contacts]").forEach((container) => {
-      container.innerHTML = buildFormattedContactsHTML(activeContacts, true);
+      container.innerHTML = buildFormattedContactsHTML(activeContacts);
     });
   }
 
@@ -273,25 +516,99 @@
         .join("");
     });
 
-    document.querySelectorAll(".footer__copy").forEach((copyBar) => {
-      let bottomBar = copyBar.querySelector(".footer__bottom-socials");
-      if (!bottomBar) {
-        bottomBar = document.createElement("div");
-        bottomBar.className = "footer__bottom-socials";
-        copyBar.appendChild(bottomBar);
-      }
-      bottomBar.innerHTML = activeChannels
-        .map(
-          (ch) => `
-          <a href="${ch.url || "#"}" target="_blank" rel="noopener" class="footer__bottom-social-link" aria-label="${ch.name}">
-            ${renderSocialIconHTML(ch)}
-            <span>${ch.name}</span>
-          </a>`
-        )
-        .join("");
-    });
-
+    document.querySelectorAll(".footer__bottom-socials").forEach((el) => el.remove());
     renderDynamicContacts();
+  }
+
+  function createLazySectionController({
+    container,
+    items,
+    batchSize,
+    renderItemHTML,
+    afterBatchRender,
+    sentinelId,
+    loadMoreLabel = "Load More"
+  }) {
+    if (!container) return { update: () => {} };
+
+    let visibleCount = Math.min(batchSize, items.length);
+    let currentItems = items;
+    let observer = null;
+
+    const ensureControls = () => {
+      let sentinel = document.getElementById(sentinelId);
+      if (!sentinel) {
+        sentinel = document.createElement("div");
+        sentinel.id = sentinelId;
+        sentinel.style.cssText = "width:100%; display:flex; justify-content:center; margin-top:1.35rem;";
+        container.insertAdjacentElement("afterend", sentinel);
+      }
+      return sentinel;
+    };
+
+    const updateSentinel = () => {
+      const sentinel = ensureControls();
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+
+      if (currentItems.length === 0 || visibleCount >= currentItems.length) {
+        sentinel.innerHTML = "";
+        sentinel.style.display = "none";
+        return;
+      }
+
+      sentinel.style.display = "flex";
+      const remaining = currentItems.length - visibleCount;
+      sentinel.innerHTML = `
+        <button type="button" class="btn btn--ghost btn--sm" data-lazy-load-more>
+          ${loadMoreLabel} (${remaining} remaining)
+        </button>
+      `;
+
+      const btn = sentinel.querySelector("[data-lazy-load-more]");
+      const revealNextBatch = () => {
+        if (visibleCount >= currentItems.length) return;
+        visibleCount = Math.min(currentItems.length, visibleCount + batchSize);
+        renderSlice();
+      };
+
+      if (btn) {
+        btn.addEventListener("click", revealNextBatch);
+      }
+
+      if ("IntersectionObserver" in window && btn) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              revealNextBatch();
+            }
+          },
+          { rootMargin: "120px" }
+        );
+        observer.observe(btn);
+      }
+    };
+
+    const renderSlice = () => {
+      const slice = currentItems.slice(0, visibleCount);
+      container.innerHTML = slice.map((item, idx) => renderItemHTML(item, idx)).join("");
+      if (typeof afterBatchRender === "function") {
+        afterBatchRender(container, slice);
+      }
+      updateSentinel();
+    };
+
+    return {
+      update(nextItems, resetBatch = true) {
+        currentItems = Array.isArray(nextItems) ? nextItems : [];
+        visibleCount = resetBatch
+          ? Math.min(batchSize, currentItems.length)
+          : Math.min(currentItems.length, Math.max(visibleCount, Math.min(batchSize, currentItems.length)));
+        renderSlice();
+      }
+    };
   }
 
   function renderLandingArticles() {
@@ -302,60 +619,115 @@
       grid.innerHTML = "";
       return;
     }
-    grid.innerHTML = articles
-      .slice(0, 3)
-      .map(
-        (a) => `
-        <article class="article-card">
-          <a href="article.html?id=${a.id}" class="article-card__media">
-            <img src="${a.image}" alt="${a.titleEn || ""}" loading="lazy">
-          </a>
-          <div class="article-card__body">
-            <span class="badge">${a.readTime || ""}</span>
-            <h3><a href="article.html?id=${a.id}">${a.titleEn || ""}</a></h3>
-            <p>${a.excerptEn || ""}</p>
-            <div class="card-actions">
-              <a href="article.html?id=${a.id}" class="btn btn--ghost btn--sm">Read Post</a>
+    const isFullArticlesPage = document.body && document.body.dataset.page === "articles";
+    const listToShow = isFullArticlesPage ? articles : articles.slice(0, 3);
+
+    if (!window.__trieraLandingArticlesLazy) {
+      window.__trieraLandingArticlesLazy = createLazySectionController({
+        container: grid,
+        items: listToShow,
+        batchSize: isFullArticlesPage ? 6 : 3,
+        sentinelId: "landingArticlesLazySentinel",
+        loadMoreLabel: "Load More Articles",
+        renderItemHTML: (a) => `
+          <article class="article-card">
+            <a href="article.html?id=${a.id}" class="article-card__media">
+              <img src="${a.image || fallbackImgUrl}" alt="${a.titleEn || ""}" loading="lazy">
+            </a>
+            <div class="article-card__body">
+              <span class="badge">${a.readTime || ""}</span>
+              <h3><a href="article.html?id=${a.id}">${a.titleEn || ""}</a></h3>
+              <p>${a.excerptEn || ""}</p>
+              <div class="card-actions">
+                <a href="article.html?id=${a.id}" class="btn btn--ghost btn--sm">Read Article</a>
+              </div>
             </div>
-          </div>
-        </article>`
-      )
-      .join("");
+          </article>`,
+        afterBatchRender: (c) => {
+          c.querySelectorAll("img").forEach((img) => attachImageFallback(img));
+        }
+      });
+    }
+
+    window.__trieraLandingArticlesLazy.update(listToShow, true);
   }
 
   function initLandingVideoShowcase() {
     const grid = document.getElementById("landingVideosGrid");
     const typeSelect = document.getElementById("videoTypeFilter");
-    const fromInput = document.getElementById("videoDateFrom");
-    const toInput = document.getElementById("videoDateTo");
+    const domainSelect = document.getElementById("videoDomainFilter");
     const resetBtn = document.getElementById("videoFilterReset");
     const emptyEl = document.getElementById("landingVideosEmpty");
 
-    if (!grid || typeof getVideos !== "function" || typeof getVideoTypes !== "function") return;
+    if (!grid || typeof getVideos !== "function" || typeof getVideoStyles !== "function") return;
 
-    const refreshTypeOptions = () => {
-      if (!typeSelect) return;
-      const currentVal = typeSelect.value || "all";
-      const types = getVideoTypes();
-      typeSelect.innerHTML =
-        `<option value="all">All Types</option>` +
-        types.map((t) => `<option value="${t}">${t}</option>`).join("");
-      typeSelect.value = Array.from(typeSelect.options).some((o) => o.value === currentVal)
-        ? currentVal
-        : "all";
+    const refreshFilterOptions = () => {
+      const allVideos = getVideos();
+
+      if (typeSelect) {
+        const currentVal = typeSelect.value || "all";
+        const videoUsedStyles = allVideos.map((v) => v.videoStyle || v.type);
+        const styles = buildUnionCategoryList(getVideoStyles(), videoUsedStyles);
+        typeSelect.innerHTML =
+          `<option value="all">All Types</option>` +
+          styles.map((t) => `<option value="${t}">${t}</option>`).join("");
+        typeSelect.value = Array.from(typeSelect.options).some((o) => o.value === currentVal)
+          ? currentVal
+          : "all";
+      }
+
+      if (domainSelect && typeof getBusinessDomains === "function") {
+        const currentDomain = domainSelect.value || "all";
+        const videoUsedDomains = allVideos.map((v) => v.businessDomain);
+        const domains = buildUnionCategoryList(getBusinessDomains(), videoUsedDomains);
+        domainSelect.innerHTML =
+          `<option value="all">All Businesses</option>` +
+          domains.map((d) => `<option value="${d}">${d}</option>`).join("");
+        domainSelect.value = Array.from(domainSelect.options).some((o) => o.value === currentDomain)
+          ? currentDomain
+          : "all";
+      }
     };
 
+    if (!window.__trieraLandingVideosLazy) {
+      window.__trieraLandingVideosLazy = createLazySectionController({
+        container: grid,
+        items: [],
+        batchSize: 6,
+        sentinelId: "landingVideosLazySentinel",
+        loadMoreLabel: "Load More Videos",
+        renderItemHTML: (v) => {
+          const styleLabel = v.videoStyle || v.type || "";
+          return `
+          <article class="video-card">
+            <video class="video-card__player" data-video-src="${v.videoUrl}" controls preload="none" playsinline></video>
+            <div class="video-card__body">
+              <div class="video-card__meta" style="flex-wrap:wrap;">
+                <span class="badge" style="margin-bottom:0;">${styleLabel}</span>
+                ${v.businessDomain ? `<span class="badge" style="margin-bottom:0; background:var(--bg-alt);">${v.businessDomain}</span>` : ""}
+                <span class="video-card__date">${v.date || ""}</span>
+              </div>
+              <h3 style="font-size:1.06rem; margin-bottom:0.35rem;">${v.title}</h3>
+              ${v.description ? `<p class="muted" style="font-size:0.88rem;">${v.description}</p>` : ""}
+            </div>
+          </article>`;
+        },
+        afterBatchRender: (c) => {
+          hydrateIDBVideoElements(c);
+        }
+      });
+    }
+
     const renderVideos = () => {
-      refreshTypeOptions();
+      refreshFilterOptions();
       const selectedType = typeSelect ? typeSelect.value : "all";
-      const fromDate = fromInput ? fromInput.value : "";
-      const toDate = toInput ? toInput.value : "";
+      const selectedDomain = domainSelect ? domainSelect.value : "all";
 
       const filtered = getVideos()
         .filter((v) => {
-          if (selectedType !== "all" && v.type !== selectedType) return false;
-          if (fromDate && (v.date || "") < fromDate) return false;
-          if (toDate && (v.date || "") > toDate) return false;
+          const styleVal = v.videoStyle || v.type || "";
+          if (selectedType !== "all" && styleVal !== selectedType) return false;
+          if (selectedDomain !== "all" && (v.businessDomain || "") !== selectedDomain) return false;
           return true;
         })
         .sort((a, b) => {
@@ -365,38 +737,21 @@
         });
 
       if (filtered.length === 0) {
-        grid.innerHTML = "";
+        window.__trieraLandingVideosLazy.update([], true);
         if (emptyEl) emptyEl.style.display = "block";
         return;
       }
 
       if (emptyEl) emptyEl.style.display = "none";
-      grid.innerHTML = filtered
-        .map(
-          (v) => `
-          <article class="video-card">
-            <video class="video-card__player" src="${v.videoUrl}" controls preload="metadata" playsinline></video>
-            <div class="video-card__body">
-              <div class="video-card__meta">
-                <span class="badge" style="margin-bottom:0;">${v.type}</span>
-                <span class="video-card__date">${v.date || ""}</span>
-              </div>
-              <h3 style="font-size:1.06rem; margin-bottom:0.35rem;">${v.title}</h3>
-              ${v.description ? `<p class="muted" style="font-size:0.88rem;">${v.description}</p>` : ""}
-            </div>
-          </article>`
-        )
-        .join("");
+      window.__trieraLandingVideosLazy.update(filtered, true);
     };
 
     if (typeSelect) typeSelect.addEventListener("change", renderVideos);
-    if (fromInput) fromInput.addEventListener("change", renderVideos);
-    if (toInput) toInput.addEventListener("change", renderVideos);
+    if (domainSelect) domainSelect.addEventListener("change", renderVideos);
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         if (typeSelect) typeSelect.value = "all";
-        if (fromInput) fromInput.value = "";
-        if (toInput) toInput.value = "";
+        if (domainSelect) domainSelect.value = "all";
         renderVideos();
       });
     }
@@ -409,6 +764,7 @@
     populateBriefProductionTypes();
     renderDynamicFooterSocials();
     renderLandingArticles();
+    initImageFallbacks();
     if (typeof window.refreshLandingVideos === "function") {
       window.refreshLandingVideos();
     }
@@ -416,11 +772,12 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     initMobileNav();
-    initHeroSlider();
     initInquiryDrawer();
+    initHeroSlider();
     renderDynamicFooterSocials();
     renderLandingArticles();
     initLandingVideoShowcase();
+    initImageFallbacks();
   });
 
   window.addEventListener("storage", syncAllDynamicSections);
@@ -430,4 +787,9 @@
   window.renderDynamicContacts = renderDynamicContacts;
   window.populateBriefProductionTypes = populateBriefProductionTypes;
   window.renderLandingArticles = renderLandingArticles;
+  window.attachImageFallback = attachImageFallback;
+  window.buildUnionCategoryList = buildUnionCategoryList;
+  window.attachCompactFlagSelectBehavior = attachCompactFlagSelectBehavior;
+  window.createLazySectionController = createLazySectionController;
+  window.hydrateIDBVideoElements = hydrateIDBVideoElements;
 })();

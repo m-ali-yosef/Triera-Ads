@@ -1,9 +1,10 @@
-// Triera Ads — Shared Storage & Data Layer
+// Triera Ads — Shared Storage & Data Layer (with IndexedDB Video Blob Support & Backup/Restore)
 const STORAGE_KEYS = {
   ARTICLES: "triera_articles_v1",
   INQUIRIES: "triera_inquiries_v1",
   SOCIALS: "triera_socials_v1",
   CONTACTS: "triera_contacts_v1",
+  VIDEO_STYLES: "triera_video_types_v1",
   VIDEO_TYPES: "triera_video_types_v1",
   BUSINESS_DOMAINS: "triera_business_domains_v1",
   VIDEOS: "triera_videos_v1",
@@ -11,6 +12,38 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_ADMIN_PASSWORD = "trieraads2026";
+const VIDEO_IDB_NAME = "triera_media_db_v1";
+const VIDEO_IDB_STORE = "video_blobs";
+
+const FALLBACK_MEDIA_IMAGE =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+      <defs>
+        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#122540"/>
+          <stop offset="60%" stop-color="#1B365D"/>
+          <stop offset="100%" stop-color="#274B7A"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="675" fill="url(#bgGrad)"/>
+      <circle cx="960" cy="140" r="220" fill="#C59B5F" opacity="0.12"/>
+      <circle cx="220" cy="560" r="260" fill="#93C5FD" opacity="0.10"/>
+      <path d="M460 410 C460 290, 740 290, 740 410" fill="none" stroke="#C59B5F" stroke-width="10" stroke-linecap="round"/>
+      <path d="M505 410 C505 330, 695 330, 695 410" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+      <path d="M550 410 C550 370, 650 370, 650 410" fill="none" stroke="#93C5FD" stroke-width="8" stroke-linecap="round"/>
+      <text x="600" y="475" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="36" font-weight="bold">TRIERA ADS</text>
+      <text x="600" y="518" text-anchor="middle" fill="#C59B5F" font-family="Arial, sans-serif" font-size="18" letter-spacing="3">FROM CONCEPT TO SCREEN</text>
+    </svg>`
+  );
+
+const HERO_SLIDE_IMAGES = [
+  "images/5.jpeg",
+  "images/6.jpeg",
+  "images/7.jpeg"
+];
+
+const ABOUT_HERO_IMAGE = "images/8.jpeg";
 
 const MIDDLE_EAST_GULF_COUNTRIES = [
   { name: "Egypt", dialCode: "+20", flag: "🇪🇬" },
@@ -52,21 +85,33 @@ const DEFAULT_ARTICLES = [
     titleEn: "The Three-Arc Identity Framework: Legacy, Present, and Future",
     readTime: "4 min read",
     excerptEn: "Why every memorable organizational film bridges historical roots, present strength, and future vision.",
-    image: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=75"
+    bodyEn: [
+      "Every visual narrative at Triera Ads is shaped across three connected dimensions: Legacy of the Past, Power of the Present, and Vision of the Future.",
+      "From initial concept to final screen presentation, each frame is structured to communicate authentic identity clearly, balancing foundational heritage with forward-looking momentum."
+    ],
+    image: "images/5.jpeg"
   },
   {
     id: 2,
     titleEn: "From Concept to Screen: Structuring Visual Stories",
     readTime: "5 min read",
     excerptEn: "How Triera Ads turns an initial creative spark into structured scenes, motion, and final screen delivery.",
-    image: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=800&q=75"
+    bodyEn: [
+      "Adapting written stories into visual screen experiences requires disciplined narrative architecture before a single frame is generated.",
+      "By aligning visual tone, camera rhythm, and emotional beats across scenes, Triera Ads turns written concepts into cohesive films and commercial campaigns."
+    ],
+    image: "images/6.jpeg"
   },
   {
     id: 3,
     titleEn: "AI Video Craftsmanship: Direction Over Generic Templates",
     readTime: "4 min read",
     excerptEn: "Combining creative direction with AI video generation while preserving authentic brand character.",
-    image: "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=800&q=75"
+    bodyEn: [
+      "Memorable campaigns rely on unmistakable visual identity and clear narrative structure rather than disconnected visual tricks.",
+      "When every shot reinforces who an organization was, what it delivers today, and where it is heading next, audiences retain the message long after viewing."
+    ],
+    image: "images/7.jpeg"
   }
 ];
 
@@ -152,23 +197,176 @@ const DEFAULT_CONTACTS = [
   }
 ];
 
-const DEFAULT_VIDEO_TYPES = [
+const DEFAULT_VIDEO_STYLES = [
   "AI Video Ads",
   "Stories to Films",
   "Creative Content"
 ];
 
 const DEFAULT_BUSINESS_DOMAINS = [
-  "Publishing & Media",
+  "Media",
+  "Education & EdTech",
+  "Publishing & Literature",
   "E-Commerce & Retail",
   "FinTech & Banking",
   "Real Estate & Construction",
   "Healthcare & Wellness",
-  "Education & EdTech",
   "Government & Enterprise"
 ];
 
 const DEFAULT_VIDEOS = [];
+
+const DISTINCT_CATEGORY_PALETTES = [
+  { bg: "#DBEAFE", color: "#1E3A8A", border: "#93C5FD" },
+  { bg: "#FEF3C7", color: "#92400E", border: "#FCD34D" },
+  { bg: "#D1FAE5", color: "#065F46", border: "#6EE7B7" },
+  { bg: "#FCE7F3", color: "#9D174D", border: "#F9A8D4" },
+  { bg: "#EDE9FE", color: "#5B21B6", border: "#C4B5FD" },
+  { bg: "#FFEDD5", color: "#9A3412", border: "#FDBA74" },
+  { bg: "#CFFAFE", color: "#155E75", border: "#67E8F9" },
+  { bg: "#ECFCCB", color: "#3F6212", border: "#BEF264" },
+  { bg: "#FFE4E6", color: "#9F1239", border: "#FDA4AF" },
+  { bg: "#E0E7FF", color: "#3730A3", border: "#A5B4FC" },
+  { bg: "#F3E8FF", color: "#6B21A8", border: "#D8B4FE" },
+  { bg: "#CCFBF1", color: "#115E59", border: "#5EEAD4" }
+];
+
+// IndexedDB helper for large MP4 blobs so localStorage never fills up
+function openVideoMediaDB() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") {
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
+    const req = indexedDB.open(VIDEO_IDB_NAME, 1);
+    req.onupgradeneeded = (evt) => {
+      const db = evt.target.result;
+      if (!db.objectStoreNames.contains(VIDEO_IDB_STORE)) {
+        db.createObjectStore(VIDEO_IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("IndexedDB open failed"));
+  });
+}
+
+async function saveVideoBlobToIDB(blobKey, fileOrBlob) {
+  const db = await openVideoMediaDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(VIDEO_IDB_STORE, "readwrite");
+    tx.objectStore(VIDEO_IDB_STORE).put(fileOrBlob, String(blobKey));
+    tx.oncomplete = () => {
+      db.close();
+      resolve(`idb://${blobKey}`);
+    };
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error || new Error("Failed to save video blob"));
+    };
+  });
+}
+
+async function getVideoBlobUrlFromIDB(videoUrl) {
+  const raw = String(videoUrl || "");
+  if (!raw.startsWith("idb://")) return raw;
+  const blobKey = raw.slice("idb://".length);
+  const db = await openVideoMediaDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction(VIDEO_IDB_STORE, "readonly");
+    const req = tx.objectStore(VIDEO_IDB_STORE).get(blobKey);
+    req.onsuccess = () => {
+      db.close();
+      if (req.result instanceof Blob) {
+        resolve(URL.createObjectURL(req.result));
+      } else {
+        resolve("");
+      }
+    };
+    req.onerror = () => {
+      db.close();
+      resolve("");
+    };
+  });
+}
+
+async function deleteVideoBlobFromIDB(videoUrl) {
+  const raw = String(videoUrl || "");
+  if (!raw.startsWith("idb://")) return;
+  const blobKey = raw.slice("idb://".length);
+  try {
+    const db = await openVideoMediaDB();
+    await new Promise((resolve) => {
+      const tx = db.transaction(VIDEO_IDB_STORE, "readwrite");
+      tx.objectStore(VIDEO_IDB_STORE).delete(blobKey);
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      tx.onerror = () => {
+        db.close();
+        resolve();
+      };
+    });
+  } catch (e) {}
+}
+
+function computeCategoryHash(str) {
+  const clean = String(str || "").trim().toLowerCase();
+  let h = 2166136261;
+  for (let i = 0; i < clean.length; i += 1) {
+    h ^= clean.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function getCategoryBadgeStyle(categoryValue, knownList = [], offset = 0) {
+  const cleanVal = String(categoryValue || "").trim();
+  if (!cleanVal) {
+    return "background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;";
+  }
+  const normalizedList = Array.isArray(knownList)
+    ? knownList.map((item) => String(item || "").trim().toLowerCase())
+    : [];
+  const idx = normalizedList.indexOf(cleanVal.toLowerCase());
+  const paletteIndex =
+    idx >= 0
+      ? (idx + offset) % DISTINCT_CATEGORY_PALETTES.length
+      : (computeCategoryHash(cleanVal) + offset) % DISTINCT_CATEGORY_PALETTES.length;
+  const p = DISTINCT_CATEGORY_PALETTES[paletteIndex];
+  return `background:${p.bg};color:${p.color};border:1px solid ${p.border};`;
+}
+
+function generateSecureBriefId(existingList = []) {
+  const existingSet = new Set(
+    (Array.isArray(existingList) ? existingList : []).map((x) => String(x && x.id ? x.id : ""))
+  );
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let id = "";
+  let guard = 0;
+
+  do {
+    const bytes = new Uint8Array(10);
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < bytes.length; i += 1) {
+        bytes[i] = Math.floor(Math.random() * 256);
+      }
+    }
+
+    let chars = "";
+    for (let i = 0; i < bytes.length; i += 1) {
+      chars += alphabet[bytes[i] % alphabet.length];
+    }
+
+    const suffix = (Date.now() + guard).toString(36).toUpperCase().slice(-3);
+    id = `TR-${chars.slice(0, 5)}-${chars.slice(5, 9)}${suffix}`;
+    guard += 1;
+  } while (existingSet.has(id) && guard < 30);
+
+  return id;
+}
 
 function readStorage(key, fallback) {
   try {
@@ -228,20 +426,82 @@ function saveAdminPassword(newPassword) {
   }
 }
 
+function normalizeArticleRecord(article) {
+  if (!article || typeof article !== "object") return article;
+  const rawBody = article.bodyEn;
+  let paragraphs = [];
+  if (Array.isArray(rawBody)) {
+    paragraphs = rawBody.map((p) => String(p || "").trim()).filter(Boolean);
+  } else if (typeof rawBody === "string" && rawBody.trim()) {
+    paragraphs = rawBody
+      .split(/\n\s*\n|\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
+  const summary = String(article.excerptEn != null ? article.excerptEn : article.summary || "").trim();
+  const fullDescription =
+    String(
+      article.descriptionEn != null
+        ? article.descriptionEn
+        : paragraphs.length > 0
+          ? paragraphs.join("\n\n")
+          : summary
+    ).trim();
+
+  if (paragraphs.length === 0 && fullDescription) {
+    paragraphs = fullDescription
+      .split(/\n\s*\n|\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
+
+  return {
+    ...article,
+    titleEn: String(article.titleEn || "").slice(0, 100),
+    excerptEn: summary.slice(0, 120),
+    descriptionEn: fullDescription.slice(0, 3000),
+    bodyEn: paragraphs.length > 0 ? paragraphs : summary ? [summary] : []
+  };
+}
+
 function getArticles() {
-  return readStorage(STORAGE_KEYS.ARTICLES, DEFAULT_ARTICLES);
+  const list = readStorage(STORAGE_KEYS.ARTICLES, DEFAULT_ARTICLES);
+  if (!Array.isArray(list)) {
+    return JSON.parse(JSON.stringify(DEFAULT_ARTICLES)).map(normalizeArticleRecord);
+  }
+  return list.map(normalizeArticleRecord);
 }
 
 function saveArticles(list) {
-  return writeStorage(STORAGE_KEYS.ARTICLES, list);
+  const normalized = (Array.isArray(list) ? list : []).map(normalizeArticleRecord);
+  return writeStorage(STORAGE_KEYS.ARTICLES, normalized);
 }
 
 function getInquiries() {
-  return readStorage(STORAGE_KEYS.INQUIRIES, []);
+  const list = readStorage(STORAGE_KEYS.INQUIRIES, []);
+  if (!Array.isArray(list)) return [];
+  return list.map((item) => {
+    const styleVal = String(item.videoStyle || item.productionType || "").trim();
+    return {
+      ...item,
+      videoStyle: styleVal,
+      productionType: styleVal,
+      source: item && item.source === "Admin" ? "Admin" : "Client"
+    };
+  });
 }
 
 function saveInquiries(list) {
-  return writeStorage(STORAGE_KEYS.INQUIRIES, list);
+  const normalized = (Array.isArray(list) ? list : []).map((item) => {
+    const styleVal = String(item.videoStyle || item.productionType || "").trim();
+    return {
+      ...item,
+      videoStyle: styleVal,
+      productionType: styleVal,
+      source: item && item.source === "Admin" ? "Admin" : "Client"
+    };
+  });
+  return writeStorage(STORAGE_KEYS.INQUIRIES, normalized);
 }
 
 function getSocialChannels() {
@@ -262,13 +522,21 @@ function saveContacts(list) {
   return writeStorage(STORAGE_KEYS.CONTACTS, list);
 }
 
-function getVideoTypes() {
-  const list = readStorage(STORAGE_KEYS.VIDEO_TYPES, DEFAULT_VIDEO_TYPES);
+function getVideoStyles() {
+  const list = readStorage(STORAGE_KEYS.VIDEO_STYLES, DEFAULT_VIDEO_STYLES);
   return Array.isArray(list) ? list : [];
 }
 
+function saveVideoStyles(list) {
+  return writeStorage(STORAGE_KEYS.VIDEO_STYLES, list);
+}
+
+function getVideoTypes() {
+  return getVideoStyles();
+}
+
 function saveVideoTypes(list) {
-  return writeStorage(STORAGE_KEYS.VIDEO_TYPES, list);
+  return saveVideoStyles(list);
 }
 
 function getBusinessDomains() {
@@ -282,11 +550,61 @@ function saveBusinessDomains(list) {
 
 function getVideos() {
   const list = readStorage(STORAGE_KEYS.VIDEOS, DEFAULT_VIDEOS);
-  return Array.isArray(list) ? list : [];
+  return Array.isArray(list)
+    ? list.map((v) => {
+        const styleVal = String(v && (v.videoStyle || v.type) ? (v.videoStyle || v.type) : "").trim();
+        return {
+          ...v,
+          type: styleVal,
+          videoStyle: styleVal,
+          businessDomain: String(v && v.businessDomain ? v.businessDomain : "").trim()
+        };
+      })
+    : [];
 }
 
 function saveVideos(list) {
-  return writeStorage(STORAGE_KEYS.VIDEOS, list);
+  const normalized = (Array.isArray(list) ? list : []).map((v) => {
+    const styleVal = String(v && (v.videoStyle || v.type) ? (v.videoStyle || v.type) : "").trim();
+    return {
+      ...v,
+      type: styleVal,
+      videoStyle: styleVal,
+      businessDomain: String(v && v.businessDomain ? v.businessDomain : "").trim()
+    };
+  });
+  return writeStorage(STORAGE_KEYS.VIDEOS, normalized);
+}
+
+function exportFullBackupSnapshot() {
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: {
+      articles: getArticles(),
+      inquiries: getInquiries(),
+      socials: getSocialChannels(),
+      contacts: getContacts(),
+      videoStyles: getVideoStyles(),
+      businessDomains: getBusinessDomains(),
+      videos: getVideos().filter((v) => !String(v.videoUrl || "").startsWith("idb://"))
+    }
+  };
+}
+
+function restoreFullBackupSnapshot(snapshot) {
+  if (!snapshot || typeof snapshot !== "object" || !snapshot.data) {
+    return false;
+  }
+  const d = snapshot.data;
+  if (Array.isArray(d.articles)) saveArticles(d.articles);
+  if (Array.isArray(d.inquiries)) saveInquiries(d.inquiries);
+  if (Array.isArray(d.socials)) saveSocialChannels(d.socials);
+  if (Array.isArray(d.contacts)) saveContacts(d.contacts);
+  if (Array.isArray(d.videoStyles)) saveVideoStyles(d.videoStyles);
+  if (Array.isArray(d.businessDomains)) saveBusinessDomains(d.businessDomains);
+  if (Array.isArray(d.videos)) saveVideos(d.videos);
+  return true;
 }
 
 function getCountryByName(name) {

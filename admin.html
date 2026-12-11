@@ -88,7 +88,7 @@
       gap: 0.55rem;
       margin-top: 0.65rem;
     }
-    .admin-container { max-width: 1200px; margin: 2rem auto; padding: 0 1.25rem; }
+    .admin-container { max-width: 1280px; margin: 2rem auto; padding: 0 1.25rem; }
     .admin-tabs { display: flex; gap: 0.65rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); padding-bottom: 1rem; flex-wrap: wrap; }
     .admin-tab { padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--line); font-weight: 700; cursor: pointer; transition: all 0.2s; color: var(--navy); }
     .admin-tab.is-active { background: var(--navy); color: #fff; border-color: var(--navy); }
@@ -104,27 +104,183 @@
     .stat-card h3 { font-size: 0.88rem; color: var(--ink-soft); margin-bottom: 0.45rem; }
     .stat-card .number { font-size: 1.75rem; font-weight: 800; color: var(--navy); font-family: var(--font-heading); }
     .admin-card { background: #fff; padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow-sm); margin-bottom: 1.75rem; }
-    .admin-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); margin-bottom: 2rem; }
-    .admin-table th, .admin-table td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid var(--line); font-size: 0.9rem; vertical-align: middle; }
-    .admin-table th { background: var(--bg-alt); font-weight: 700; color: var(--navy); }
-    .badge-status { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .briefs-search-row {
+      margin-bottom: 1rem;
+    }
+    .briefs-search-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      width: 100%;
+    }
+    .briefs-search-field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .briefs-search-field input {
+      width: 100%;
+      padding: 0.68rem 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--navy);
+    }
+    .briefs-search-field input:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+    .projects-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      align-items: end;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (max-width: 960px) {
+      .projects-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      .projects-filter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .projects-filter-grid .filter-field {
+      min-width: 0;
+      width: 100%;
+    }
+    .projects-filter-reset-cell {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      width: 100%;
+    }
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 540px;
+      margin-bottom: 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fff;
+      position: relative;
+    }
+    .admin-table { width: 100%; border-collapse: collapse; background: #fff; }
+    .admin-table th, .admin-table td { padding: 0.85rem 0.9rem; text-align: left; border-bottom: 1px solid var(--line); font-size: 0.88rem; vertical-align: middle; }
+    .admin-table th { background: var(--bg-alt); font-weight: 700; color: var(--navy); white-space: nowrap; position: sticky; top: 0; z-index: 4; }
+    .brief-id-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--bg-alt);
+      border: 1px solid var(--line);
+      padding: 0.22rem 0.5rem;
+      border-radius: 0.35rem;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .badge-category {
+      display: inline-block;
+      padding: 0.26rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .badge-status { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
     .status-new { background: #DBEAFE; color: #1E40AF; }
     .status-under-progress { background: #FEF3C7; color: #92400E; }
     .status-ended { background: #D1FAE5; color: #065F46; }
     .status-cancelled { background: #FEE2E2; color: #991B1B; }
     .status-active { background: #DBEAFE; color: #1E40AF; }
     .status-hidden { background: #F1F5F9; color: #475569; }
-    .type-pill { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--gold-soft); color: var(--navy); padding: 0.35rem 0.8rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+    .type-pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
     .type-pill button { background: none; border: 0; color: #B91C1C; font-weight: 800; cursor: pointer; font-size: 1rem; line-height: 1; }
     .icon-preview-box { width: 2.35rem; height: 2.35rem; border-radius: 50%; background: var(--bg-alt); border: 1px solid var(--line); color: var(--navy); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
     .icon-preview-box svg, .icon-preview-box img { width: 1.45rem; height: 1.45rem; object-fit: contain; }
 
+    .row-actions-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .dots-btn {
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--navy);
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .dots-btn:hover {
+      background: var(--bg-alt);
+      border-color: var(--navy);
+    }
+    .row-actions-menu {
+      position: fixed;
+      min-width: 145px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      padding: 0.35rem;
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .row-actions-menu.is-open {
+      display: flex;
+    }
+    .row-action-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 0.35rem;
+      padding: 0.45rem 0.65rem;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .row-action-item:hover:not(:disabled) {
+      background: var(--bg-alt);
+    }
+    .row-action-item.is-danger {
+      color: #B91C1C;
+    }
+    .row-action-item:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
     .modal-overlay { position: fixed; inset: 0; background: rgba(20, 30, 43, 0.55); display: none; align-items: center; justify-content: center; z-index: 100; }
     .modal-overlay.is-open { display: flex; }
-    .modal-content { background: #fff; padding: 1.85rem; border-radius: var(--radius); width: min(92vw, 560px); max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow); }
+    .modal-content { background: #fff; padding: 1.85rem; border-radius: var(--radius); width: min(92vw, 580px); max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow); }
     .modal-group { margin-bottom: 0.95rem; }
     .modal-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.3rem; color: var(--navy); }
     .modal-group input, .modal-group textarea, .modal-group select { width: 100%; padding: 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; }
+    .char-counter { display: block; text-align: right; font-size: 0.75rem; color: var(--ink-soft); margin-top: 0.25rem; font-weight: 700; }
     .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.35rem; flex-wrap: wrap; }
     .detail-meta { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; font-size: 0.92rem; display: grid; gap: 0.45rem; }
     .btn.is-dimmed,
@@ -146,10 +302,16 @@
       color: var(--navy);
       margin-bottom: 0.65rem;
     }
-    .phone-row-admin {
+    .flag-phone-compact-row {
       display: grid;
-      grid-template-columns: 11.5rem 1fr;
+      grid-template-columns: 3.4rem 1fr;
       gap: 0.45rem;
+      align-items: center;
+    }
+    .section-lazy-footer {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
     }
   </style>
 </head>
@@ -292,217 +454,357 @@
     </div>
   </div>
 
-  <!-- Protected Admin Dashboard -->
-  <main class="admin-container" id="adminDashboardContent" style="display:none;">
-    <div class="page-hero" style="margin-bottom: 1.5rem;">
-      <h1>Triera Ads Admin Portal</h1>
-      <p>Manage incoming project briefs, business domains, video types & MP4 uploads, channels & contacts, and blog posts.</p>
-    </div>
+  <!-- Protected Admin Dashboard (Mounted Only After Authentication) -->
+  <div id="adminPortalHost"></div>
 
-    <div class="admin-tabs">
-      <button class="admin-tab is-active" data-tab="briefs">Project Briefs (<span id="briefsCountBadge">0</span>)</button>
-      <button class="admin-tab" data-tab="videos">Videos & Types</button>
-      <button class="admin-tab" data-tab="socials">Channels & Contacts</button>
-      <button class="admin-tab" data-tab="articles">Blog & Insights</button>
-      <button class="admin-tab" data-tab="insights">Overview</button>
-    </div>
-
-    <!-- TAB 1: PROJECT BRIEFS & BUSINESS DOMAINS -->
-    <div class="admin-section is-active" id="section-briefs">
-      <div class="admin-card">
-        <h2 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Business Domains</h2>
-        <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Managed domains populate the Business Domain dropdown in Start Project and enable filtering below.</p>
-        <form id="addBusinessDomainForm" style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem;">
-          <input type="text" id="newBusinessDomainInput" placeholder="Add business domain..." required style="flex: 1; min-width: 240px; padding: 0.6rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm);">
-          <button type="submit" class="btn btn--primary btn--sm">+ Add Domain</button>
-        </form>
-        <div id="businessDomainsChips" style="display: flex; flex-wrap: wrap; gap: 0.55rem;"></div>
+  <template id="adminDashboardTemplate">
+    <main class="admin-container" id="adminDashboardContent">
+      <div class="page-hero" style="margin-bottom: 1.5rem;">
+        <h1>Triera Ads Admin Portal</h1>
+        <p>Manage setup categories, reach channels &amp; contacts, videos, articles, projects, and portal overview.</p>
       </div>
 
-      <div class="section__head" style="margin-bottom: 1rem;">
-        <div>
-          <h2>Submitted Project Briefs</h2>
-          <p class="muted" style="font-size: 0.88rem;">Opening details sets status to Under Progress. Use End or Cancel inside details to finalize.</p>
-        </div>
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab is-active" data-tab="setup">Setup</button>
+        <button type="button" class="admin-tab" data-tab="socials">Reach</button>
+        <button type="button" class="admin-tab" data-tab="videos">Videos</button>
+        <button type="button" class="admin-tab" data-tab="articles">Articles</button>
+        <button type="button" class="admin-tab" data-tab="briefs">Projects (<span id="briefsCountBadge">0</span>)</button>
+        <button type="button" class="admin-tab" data-tab="insights">Overview</button>
       </div>
 
-      <div class="video-filter-bar" aria-label="Briefs Filter Controls">
-        <div class="filter-field">
-          <label for="briefStatusFilter">Status</label>
-          <select id="briefStatusFilter">
-            <option value="all">All Statuses</option>
-            <option value="New">New</option>
-            <option value="Under Progress">Under Progress</option>
-            <option value="Ended">Ended</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
+      <!-- TAB 1: SETUP -->
+      <div class="admin-section is-active" id="section-setup">
+        <div class="admin-card">
+          <h2 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Business Domains</h2>
+          <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Managed domains populate the Business Domain dropdown in Start Project and Video uploads, and enable filtering.</p>
+          <form id="addBusinessDomainForm" style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <input type="text" id="newBusinessDomainInput" placeholder="Add business domain..." required style="flex: 1; min-width: 240px; padding: 0.6rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm);">
+            <button type="submit" class="btn btn--primary btn--sm">+ Add Domain</button>
+          </form>
+          <div id="businessDomainsChips" style="display: flex; flex-wrap: wrap; gap: 0.55rem;"></div>
         </div>
 
-        <div class="filter-field">
-          <label for="briefCountryFilter">Country</label>
-          <select id="briefCountryFilter">
-            <option value="all">All Countries</option>
-          </select>
+        <div class="admin-card">
+          <h2 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Video Styles</h2>
+          <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Managed styles populate the Video Style dropdown in video uploads, project briefs, and video filters.</p>
+          <form id="addVideoTypeForm" style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <input type="text" id="newVideoTypeInput" placeholder="Add video style..." required style="flex: 1; min-width: 240px; padding: 0.6rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm);">
+            <button type="submit" class="btn btn--primary btn--sm">+ Add Style</button>
+          </form>
+          <div id="videoTypesChips" style="display: flex; flex-wrap: wrap; gap: 0.55rem;"></div>
         </div>
 
-        <div class="filter-field">
-          <label for="briefDomainFilter">Business Domain</label>
-          <select id="briefDomainFilter">
-            <option value="all">All Domains</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="briefDateFrom">From Date</label>
-          <input type="date" id="briefDateFrom">
-        </div>
-
-        <div class="filter-field">
-          <label for="briefDateTo">To Date</label>
-          <input type="date" id="briefDateTo">
-        </div>
-
-        <div>
-          <button type="button" class="btn btn--ghost btn--sm" id="briefFilterReset">Reset</button>
+        <div class="admin-card">
+          <h2 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Data Backup &amp; Restore</h2>
+          <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Download a JSON backup of your settings, channels, contacts, articles, and projects, or restore from a saved file.</p>
+          <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn--primary btn--sm" id="backupDataBtn">Backup Data</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="restoreDataTriggerBtn">Restore Data</button>
+            <input type="file" id="restoreDataFileInput" accept="application/json,.json" style="display:none;">
+          </div>
         </div>
       </div>
 
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Client</th>
-            <th>Contact</th>
-            <th>Country</th>
-            <th>Business Domain</th>
-            <th>Production Type</th>
-            <th>Submitted Date</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="briefsTableBody"></tbody>
-      </table>
-    </div>
-
-    <!-- TAB 2: VIDEOS & VIDEO TYPES -->
-    <div class="admin-section" id="section-videos">
-      <div class="admin-card">
-        <h2 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Video Types</h2>
-        <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Managed types populate the video upload dropdown, the project brief production type dropdown, and the home page filter dropdown.</p>
-        <form id="addVideoTypeForm" style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem;">
-          <input type="text" id="newVideoTypeInput" placeholder="Add type..." required style="flex: 1; min-width: 240px; padding: 0.6rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm);">
-          <button type="submit" class="btn btn--primary btn--sm">+ Add Type</button>
-        </form>
-        <div id="videoTypesChips" style="display: flex; flex-wrap: wrap; gap: 0.55rem;"></div>
-      </div>
-
-      <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
-        <div>
-          <h2>Videos</h2>
-          <p class="muted" style="font-size: 0.88rem;">Upload an MP4 file; timestamp is recorded automatically when saved.</p>
+      <!-- TAB 2: REACH (CHANNELS & CONTACTS) -->
+      <div class="admin-section" id="section-socials">
+        <div class="sub-tabs" role="tablist" aria-label="Reach Sub-Tabs">
+          <button type="button" class="sub-tab is-active" data-subtab="channels">Channels</button>
+          <button type="button" class="sub-tab" data-subtab="contacts">Contacts</button>
         </div>
-        <button class="btn btn--primary btn--sm" id="openAddVideoModal">+ Upload Video</button>
+
+        <div class="sub-panel is-active" id="subpanel-channels">
+          <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+            <div>
+              <h2>Channels</h2>
+              <p class="muted" style="font-size: 0.88rem;">Active channels render dynamically in the footer across pages.</p>
+            </div>
+            <button type="button" class="btn btn--primary btn--sm" id="openAddSocialModal">+ Add Channel</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Icon</th>
+                  <th>Platform</th>
+                  <th>URL</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="socialsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="subpanel-contacts">
+          <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+            <div>
+              <h2>Contacts</h2>
+              <p class="muted" style="font-size: 0.88rem;">Manage Phone, Email Address, and Address entries synced to the website.</p>
+            </div>
+            <button type="button" class="btn btn--primary btn--sm" id="openAddContactModal">+ Add Contact</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Label</th>
+                  <th>Type</th>
+                  <th>Details</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contactsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>Preview</th>
-            <th>Title & Notes</th>
-            <th>Type</th>
-            <th>Timestamp</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="videosTableBody"></tbody>
-      </table>
-    </div>
-
-    <!-- TAB 3: CHANNELS & CONTACTS -->
-    <div class="admin-section" id="section-socials">
-      <div class="sub-tabs" role="tablist" aria-label="Channels and Contacts Tabs">
-        <button type="button" class="sub-tab is-active" data-subtab="channels">Channels</button>
-        <button type="button" class="sub-tab" data-subtab="contacts">Contacts</button>
-      </div>
-
-      <div class="sub-panel is-active" id="subpanel-channels">
+      <!-- TAB 3: VIDEOS -->
+      <div class="admin-section" id="section-videos">
         <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
           <div>
-            <h2>Channels</h2>
-            <p class="muted" style="font-size: 0.88rem;">Active channels render dynamically in the footer across pages.</p>
+            <h2>Videos</h2>
+            <p class="muted" style="font-size: 0.88rem;">Upload an MP4 file or enter a video path/URL; timestamp is recorded automatically when saved.</p>
           </div>
-          <button class="btn btn--primary btn--sm" id="openAddSocialModal">+ Add Channel</button>
+          <button type="button" class="btn btn--primary btn--sm" id="openAddVideoModal">+ Upload Video</button>
         </div>
 
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Icon</th>
-              <th>Platform</th>
-              <th>URL</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="socialsTableBody"></tbody>
-        </table>
-      </div>
+        <div class="video-filter-bar" aria-label="Admin Videos Filter Controls">
+          <div class="filter-field">
+            <label for="adminVideoStyleFilter">Video Style</label>
+            <select id="adminVideoStyleFilter">
+              <option value="all">All Styles</option>
+            </select>
+          </div>
 
-      <div class="sub-panel" id="subpanel-contacts">
-        <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+          <div class="filter-field">
+            <label for="adminVideoDomainFilter">Business Domain</label>
+            <select id="adminVideoDomainFilter">
+              <option value="all">All Domains</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="adminVideoDateFrom">From Date</label>
+            <input type="date" id="adminVideoDateFrom">
+          </div>
+
+          <div class="filter-field">
+            <label for="adminVideoDateTo">To Date</label>
+            <input type="date" id="adminVideoDateTo">
+          </div>
+
           <div>
-            <h2>Contacts</h2>
-            <p class="muted" style="font-size: 0.88rem;">Manage Phone, Email Address, and Address entries synced to the website.</p>
+            <button type="button" class="btn btn--ghost btn--sm" id="adminVideoFilterReset">Reset</button>
           </div>
-          <button class="btn btn--primary btn--sm" id="openAddContactModal">+ Add Contact</button>
         </div>
 
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Label</th>
-              <th>Type</th>
-              <th>Details</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="contactsTableBody"></tbody>
-        </table>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Preview</th>
+                <th>Title &amp; Notes</th>
+                <th>Video Style</th>
+                <th>Business Domain</th>
+                <th>Timestamp</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="videosTableBody"></tbody>
+          </table>
+        </div>
+        <div class="section-lazy-footer" id="adminVideosLazyFooter"></div>
       </div>
-    </div>
 
-    <!-- TAB 4: BLOG & INSIGHTS -->
-    <div class="admin-section" id="section-articles">
-      <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
-        <h2>Blog Posts</h2>
-        <button class="btn btn--primary btn--sm" id="openAddArtModal">+ Add Post</button>
+      <!-- TAB 4: ARTICLES -->
+      <div class="admin-section" id="section-articles">
+        <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+          <h2>Articles</h2>
+          <button type="button" class="btn btn--primary btn--sm" id="openAddArtModal">+ Add Article</button>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Image</th><th>Title</th><th>Read Time</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="articlesTableBody"></tbody>
+          </table>
+        </div>
+        <div class="section-lazy-footer" id="adminArticlesLazyFooter"></div>
       </div>
-      <table class="admin-table">
-        <thead>
-          <tr><th>Image</th><th>Title</th><th>Read Time</th><th>Actions</th></tr>
-        </thead>
-        <tbody id="articlesTableBody"></tbody>
-      </table>
-    </div>
 
-    <!-- TAB 5: OVERVIEW -->
-    <div class="admin-section" id="section-insights">
-      <div class="stats-grid">
-        <div class="stat-card"><h3>Briefs</h3><div class="number" id="statBriefs">0</div></div>
-        <div class="stat-card"><h3>Videos</h3><div class="number" id="statVideos">0</div></div>
-        <div class="stat-card"><h3>Active Socials</h3><div class="number" id="statSocials">0</div></div>
-        <div class="stat-card"><h3>Blog Posts</h3><div class="number" id="statArticles">0</div></div>
+      <!-- TAB 5: PROJECTS -->
+      <div class="admin-section" id="section-briefs">
+        <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom: 1rem;">
+          <div>
+            <h2>Projects</h2>
+            <p class="muted" style="font-size: 0.88rem;">Open View to review details and advance status: New → Under Progress → Ended or Cancelled.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn--ghost btn--sm" id="exportProjectsBtn">Export</button>
+            <button type="button" class="btn btn--primary btn--sm" id="adminStartProjectBtn">+ Start Project</button>
+          </div>
+        </div>
+
+        <div class="briefs-search-row">
+          <div class="briefs-search-field">
+            <label for="briefSearchInput">Search (Client Name, Email Address, Phone Number, or Project ID)</label>
+            <input
+              type="search"
+              id="briefSearchInput"
+              placeholder="Search by client name, email address, phone/WhatsApp number, or project ID (e.g. TR-...)..."
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div class="projects-filter-grid" aria-label="Projects Filter Controls">
+          <div class="filter-field">
+            <label for="briefSourceFilter">Source</label>
+            <select id="briefSourceFilter">
+              <option value="all">All</option>
+              <option value="Client">Client</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="briefStatusFilter">Status</label>
+            <select id="briefStatusFilter">
+              <option value="all">All Statuses</option>
+              <option value="New">New</option>
+              <option value="Under Progress">Under Progress</option>
+              <option value="Ended">Ended</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="briefCountryFilter">Country</label>
+            <select id="briefCountryFilter">
+              <option value="all">All Countries</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="briefDomainFilter">Business Domain</label>
+            <select id="briefDomainFilter">
+              <option value="all">All Domains</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="briefProductionTypeFilter">Video Style</label>
+            <select id="briefProductionTypeFilter">
+              <option value="all">All Styles</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="briefDateFrom">From Date</label>
+            <input type="date" id="briefDateFrom">
+          </div>
+
+          <div class="filter-field">
+            <label for="briefDateTo">To Date</label>
+            <input type="date" id="briefDateTo">
+          </div>
+
+          <div class="projects-filter-reset-cell">
+            <button type="button" class="btn btn--ghost btn--sm" id="briefFilterReset">Reset</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Source</th>
+                <th>Client</th>
+                <th>Country</th>
+                <th>Contacts</th>
+                <th>Business Domain</th>
+                <th>Video Style</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="briefsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="section-lazy-footer" id="adminBriefsLazyFooter"></div>
       </div>
+
+      <!-- TAB 6: OVERVIEW -->
+      <div class="admin-section" id="section-insights">
+        <div class="stats-grid">
+          <div class="stat-card"><h3>Projects</h3><div class="number" id="statBriefs">0</div></div>
+          <div class="stat-card"><h3>Videos</h3><div class="number" id="statVideos">0</div></div>
+          <div class="stat-card"><h3>Active Channels</h3><div class="number" id="statSocials">0</div></div>
+          <div class="stat-card"><h3>Articles</h3><div class="number" id="statArticles">0</div></div>
+        </div>
+      </div>
+    </main>
+  </template>
+
+  <!-- Floating Row Actions Menu -->
+  <div class="row-actions-menu" id="projectRowActionsMenu" role="menu"></div>
+
+  <!-- Admin Start / Edit Project Modal -->
+  <div class="modal-overlay" id="adminProjectModal">
+    <div class="modal-content">
+      <h3 id="adminProjectModalTitle">Start Project</h3>
+      <form id="adminProjectForm">
+        <input type="hidden" id="editProjectId">
+        <div class="modal-group">
+          <label for="projNameInput">Name</label>
+          <input type="text" id="projNameInput" required>
+        </div>
+        <div class="modal-group">
+          <label for="projPhoneInput">Phone / WhatsApp</label>
+          <div class="flag-phone-compact-row">
+            <select id="projCountrySelect" aria-label="Country" required style="width:3.4rem; padding:0.55rem 0.25rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff; text-align:center; font-size:1.1rem;"></select>
+            <input type="text" id="projPhoneInput" inputmode="numeric" pattern="[1-9][0-9]{4,14}" placeholder="1012345678" required>
+          </div>
+          <small class="muted" style="font-size:0.76rem;">Digits only; do not start with 0.</small>
+        </div>
+        <div class="modal-group">
+          <label for="projEmailInput">Email Address</label>
+          <input type="email" id="projEmailInput" placeholder="name@example.com" required>
+        </div>
+        <div class="modal-group">
+          <label for="projDomainSelect">Business Domain</label>
+          <select id="projDomainSelect" required></select>
+        </div>
+        <div class="modal-group">
+          <label for="projStyleSelect">Video Style</label>
+          <select id="projStyleSelect" required></select>
+        </div>
+        <div class="modal-group">
+          <label for="projBriefInput">Brief</label>
+          <textarea id="projBriefInput" rows="3" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="closeAdminProjectModal">Cancel</button>
+          <button type="submit" class="btn btn--primary btn--sm">Save Project</button>
+        </div>
+      </form>
     </div>
-  </main>
+  </div>
 
   <!-- Brief Details Modal -->
   <div class="modal-overlay" id="briefDetailModal">
     <div class="modal-content">
-      <h3>Brief Details</h3>
+      <h3>Project Details</h3>
       <div class="detail-meta" id="briefDetailContent"></div>
 
       <div class="confirm-box" id="briefConfirmBox" style="display:none;">
@@ -514,6 +816,7 @@
       </div>
 
       <div class="modal-actions" id="briefDetailActions">
+        <button type="button" class="btn btn--primary btn--sm" id="progressBriefBtn">Under Progress</button>
         <button type="button" class="btn btn--gold btn--sm" id="endBriefBtn">End</button>
         <button type="button" class="btn btn--ghost btn--sm" id="cancelBriefBtn" style="color:#B91C1C; border-color:#FCA5A5;">Cancel</button>
         <button type="button" class="btn btn--ghost btn--sm" id="closeBriefDetailModal">Close</button>
@@ -540,11 +843,10 @@
           <input type="text" id="contactLabelInput" placeholder="Support Line, Inquiries, Cairo Office...">
         </div>
         <div class="modal-group" id="contactPhoneGroup">
-          <label for="contactPhoneNumberInput">Country Code & Phone Number</label>
-          <div class="phone-row-admin">
-            <select id="contactCountrySelect"></select>
-            <input type="text" id="contactPhoneNumberInput" inputmode="numeric" placeholder="1012345678">
-          </div>
+          <label for="contactCountrySelect">Country Code</label>
+          <select id="contactCountrySelect" style="margin-bottom:0.6rem;"></select>
+          <label for="contactPhoneNumberInput">Phone Number</label>
+          <input type="text" id="contactPhoneNumberInput" inputmode="numeric" placeholder="1012345678">
           <small class="muted" style="font-size:0.76rem;">Digits only; do not start with 0.</small>
         </div>
         <div class="modal-group" id="contactEmailGroup" style="display:none;">
@@ -579,19 +881,27 @@
         <input type="hidden" id="existingVideoUrl">
         <input type="hidden" id="existingVideoTimestamp">
         <div class="modal-group">
-          <label>Video Title</label>
+          <label for="videoTitleInput">Video Title</label>
           <input type="text" id="videoTitleInput" required>
         </div>
         <div class="modal-group">
-          <label>Video Type</label>
+          <label for="videoTypeSelect">Video Style</label>
           <select id="videoTypeSelect" required></select>
         </div>
         <div class="modal-group">
-          <label>Choose MP4 File</label>
+          <label for="videoDomainSelect">Business Domain</label>
+          <select id="videoDomainSelect" required></select>
+        </div>
+        <div class="modal-group">
+          <label for="videoPathUrlInput">Video Path or URL (e.g. videos/promo.mp4)</label>
+          <input type="text" id="videoPathUrlInput" placeholder="videos/promo.mp4">
+        </div>
+        <div class="modal-group">
+          <label for="videoMp4File">Or Choose MP4 File</label>
           <input type="file" id="videoMp4File" accept="video/mp4">
         </div>
         <div class="modal-group">
-          <label>Short Note (Optional)</label>
+          <label for="videoDescInput">Short Note (Optional)</label>
           <textarea id="videoDescInput" rows="2"></textarea>
         </div>
         <div class="modal-actions">
@@ -670,15 +980,41 @@
   <!-- Article Modal -->
   <div class="modal-overlay" id="articleModal">
     <div class="modal-content">
-      <h3 id="artModalTitle">Add Blog Post</h3>
+      <h3 id="artModalTitle">Add Article</h3>
       <form id="articleForm">
         <input type="hidden" id="editArtId">
         <input type="hidden" id="artExistingImg" value="">
-        <div class="modal-group"><label>Title</label><input type="text" id="artTitleEn" required></div>
-        <div class="modal-group"><label>Read Time</label><input type="text" id="artReadTime" value="4 min read"></div>
-        <div class="modal-group"><label>Summary</label><textarea id="artExcerptEn" rows="3"></textarea></div>
-        <div class="modal-group"><label>Image</label><input type="file" id="artImgFile" accept="image/*"></div>
-        <div class="modal-actions"><button type="button" class="btn btn--ghost btn--sm" id="closeArtModal">Cancel</button><button type="submit" class="btn btn--primary btn--sm">Save</button></div>
+        <div class="modal-group">
+          <label for="artTitleEn">Title</label>
+          <input type="text" id="artTitleEn" maxlength="100" required>
+          <small class="char-counter" id="artTitleCounter">0 / 100</small>
+        </div>
+        <div class="modal-group">
+          <label for="artReadTime">Read Time</label>
+          <input type="text" id="artReadTime" value="4 min read">
+        </div>
+        <div class="modal-group">
+          <label for="artExcerptEn">Summary</label>
+          <textarea id="artExcerptEn" rows="2" maxlength="120" required></textarea>
+          <small class="char-counter" id="artSummaryCounter">0 / 120</small>
+        </div>
+        <div class="modal-group">
+          <label for="artDescriptionEn">Description</label>
+          <textarea id="artDescriptionEn" rows="8" maxlength="3000" required></textarea>
+          <small class="char-counter" id="artDescCounter">0 / 3000</small>
+        </div>
+        <div class="modal-group">
+          <label for="artImgUrlInput">Image Path or URL (e.g. images/6.jpeg)</label>
+          <input type="text" id="artImgUrlInput" placeholder="images/6.jpeg">
+        </div>
+        <div class="modal-group">
+          <label for="artImgFile">Or Upload Image File</label>
+          <input type="file" id="artImgFile" accept="image/*">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="closeArtModal">Cancel</button>
+          <button type="submit" class="btn btn--primary btn--sm">Save</button>
+        </div>
       </form>
     </div>
   </div>
@@ -698,8 +1034,13 @@
     const ADMIN_USERNAME = "admin";
 
     let memoryAuthenticated = false;
+    let dashboardMounted = false;
     let activeDetailBriefId = null;
     let pendingBriefNextStatus = null;
+    let adminBriefsVisibleCount = 10;
+    let adminVideosVisibleCount = 10;
+    let adminArticlesVisibleCount = 10;
+    let latestFilteredBriefs = [];
 
     function readAuthSession() {
       try {
@@ -707,6 +1048,10 @@
       } catch (e) {
         return memoryAuthenticated;
       }
+    }
+
+    function requireAuthenticatedAdmin() {
+      return readAuthSession();
     }
 
     function writeAuthSession(value) {
@@ -747,24 +1092,42 @@
       }
     }
 
+    function mountAdminDashboardIfNeeded() {
+      if (dashboardMounted) return;
+      const host = document.getElementById("adminPortalHost");
+      const tpl = document.getElementById("adminDashboardTemplate");
+      if (!host || !tpl) return;
+      host.innerHTML = "";
+      host.appendChild(tpl.content.cloneNode(true));
+      dashboardMounted = true;
+      bindDashboardEventListeners();
+    }
+
+    function unmountAdminDashboard() {
+      const host = document.getElementById("adminPortalHost");
+      if (host) {
+        host.innerHTML = "";
+      }
+      dashboardMounted = false;
+    }
+
     function applyAdminAuthState() {
       const isAuthenticated = readAuthSession();
       const loginGate = document.getElementById("adminLoginGate");
-      const dashboard = document.getElementById("adminDashboardContent");
       const logoutBtn = document.getElementById("logoutBtn");
 
       if (isAuthenticated) {
         loginGate.style.display = "none";
-        dashboard.style.display = "block";
         logoutBtn.style.display = "inline-flex";
+        mountAdminDashboardIfNeeded();
         try {
           loadAdminDashboard();
         } catch (err) {
           console.error("Dashboard load error:", err);
         }
       } else {
+        unmountAdminDashboard();
         loginGate.style.display = "flex";
-        dashboard.style.display = "none";
         logoutBtn.style.display = "none";
       }
     }
@@ -785,6 +1148,38 @@
       return status === "Ended" || status === "Cancelled";
     }
 
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function migrateLegacyBriefIds() {
+      const list = getInquiries();
+      let changed = false;
+      const seen = new Set();
+      const updated = list.map((item) => {
+        const currentId = String(item.id || "").trim();
+        const isStrongId = /^TR-[A-Z0-9]{5}-[A-Z0-9]{7}$/.test(currentId);
+        if (!currentId || !isStrongId || seen.has(currentId)) {
+          const newId = generateSecureBriefId(
+            Array.from(seen).map((id) => ({ id }))
+          );
+          seen.add(newId);
+          changed = true;
+          return { ...item, id: newId, source: item.source === "Admin" ? "Admin" : "Client" };
+        }
+        seen.add(currentId);
+        return { ...item, source: item.source === "Admin" ? "Admin" : "Client" };
+      });
+      if (changed) {
+        saveInquiries(updated);
+      }
+    }
+
     function populateContactCountryDropdown(selectedName = "Egypt") {
       const sel = document.getElementById("contactCountrySelect");
       if (!sel || typeof MIDDLE_EAST_GULF_COUNTRIES === "undefined") return;
@@ -796,13 +1191,567 @@
         .join("");
     }
 
+    function populateProjectFormDropdowns(selectedDomain = "", selectedStyle = "", selectedCountry = "Egypt") {
+      const domainSel = document.getElementById("projDomainSelect");
+      const styleSel = document.getElementById("projStyleSelect");
+      const countrySel = document.getElementById("projCountrySelect");
+
+      if (domainSel) {
+        const domains = getBusinessDomains();
+        domainSel.innerHTML = domains.length
+          ? domains.map((d) => `<option value="${escapeHtml(d)}" ${d === selectedDomain ? "selected" : ""}>${escapeHtml(d)}</option>`).join("")
+          : `<option value="">Select Business Domain</option>`;
+      }
+
+      if (styleSel) {
+        const styles = getVideoStyles();
+        styleSel.innerHTML = styles.length
+          ? styles.map((s) => `<option value="${escapeHtml(s)}" ${s === selectedStyle ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")
+          : `<option value="">Select Video Style</option>`;
+      }
+
+      if (countrySel && typeof MIDDLE_EAST_GULF_COUNTRIES !== "undefined") {
+        const targetCountry = selectedCountry || "Egypt";
+        countrySel.innerHTML = MIDDLE_EAST_GULF_COUNTRIES
+          .map(
+            (c) =>
+              `<option value="${c.name}" ${c.name === targetCountry ? "selected" : ""}>${c.flag} ${c.name} (${c.dialCode})</option>`
+          )
+          .join("");
+        if (typeof window.attachCompactFlagSelectBehavior === "function") {
+          window.attachCompactFlagSelectBehavior(countrySel);
+        }
+        const opt = countrySel.options[countrySel.selectedIndex];
+        const found = MIDDLE_EAST_GULF_COUNTRIES.find((c) => c.name === (opt ? opt.value : targetCountry));
+        if (opt && found) {
+          opt.textContent = found.flag;
+        }
+      }
+    }
+
+    function updateArticleCounters() {
+      const titleEl = document.getElementById("artTitleEn");
+      const summaryEl = document.getElementById("artExcerptEn");
+      const descEl = document.getElementById("artDescriptionEn");
+      const titleCounter = document.getElementById("artTitleCounter");
+      const summaryCounter = document.getElementById("artSummaryCounter");
+      const descCounter = document.getElementById("artDescCounter");
+
+      if (titleEl && titleCounter) {
+        titleCounter.textContent = `${titleEl.value.length} / 100`;
+      }
+      if (summaryEl && summaryCounter) {
+        summaryCounter.textContent = `${summaryEl.value.length} / 120`;
+      }
+      if (descEl && descCounter) {
+        descCounter.textContent = `${descEl.value.length} / 3000`;
+      }
+    }
+
+    function renderLazyFooterButton(containerId, visibleCount, totalCount, onLoadMore) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (totalCount === 0 || visibleCount >= totalCount) {
+        box.innerHTML = "";
+        return;
+      }
+      const rem = totalCount - visibleCount;
+      box.innerHTML = `<button type="button" class="btn btn--ghost btn--sm">Load More (${rem} remaining)</button>`;
+      const btn = box.querySelector("button");
+      if (btn) btn.addEventListener("click", onLoadMore);
+    }
+
+    function closeRowActionsMenu() {
+      const menu = document.getElementById("projectRowActionsMenu");
+      if (menu) {
+        menu.classList.remove("is-open");
+        menu.innerHTML = "";
+      }
+    }
+
+    function positionAndOpenMenu(menu, anchorBtn, items) {
+      menu.innerHTML = items
+        .map(
+          (item) =>
+            `<button type="button" class="row-action-item ${item.danger ? "is-danger" : ""}" data-act="${item.key}" ${item.disabled ? "disabled" : ""}>${item.label}</button>`
+        )
+        .join("");
+
+      const rect = anchorBtn.getBoundingClientRect();
+      menu.style.top = `${Math.min(window.innerHeight - 150, rect.bottom + 4)}px`;
+      menu.style.left = `${Math.max(12, Math.min(window.innerWidth - 165, rect.right - 145))}px`;
+      menu.classList.add("is-open");
+
+      items.forEach((item) => {
+        const btn = menu.querySelector(`[data-act="${item.key}"]`);
+        if (btn && !item.disabled && typeof item.onClick === "function") {
+          btn.addEventListener("click", () => {
+            closeRowActionsMenu();
+            item.onClick();
+          });
+        }
+      });
+    }
+
+    function openRowActionsMenu(anchorBtn, projectId) {
+      if (!requireAuthenticatedAdmin()) return;
+      const menu = document.getElementById("projectRowActionsMenu");
+      if (!menu || !anchorBtn) return;
+
+      const keyTag = `project:${projectId}`;
+      if (menu.classList.contains("is-open") && menu.dataset.activeKey === keyTag) {
+        closeRowActionsMenu();
+        return;
+      }
+
+      const item = getInquiries().find((b) => String(b.id) === String(projectId));
+      if (!item) return;
+
+      const editDisabled = isFinalBriefStatus(item.status);
+      menu.dataset.activeKey = keyTag;
+
+      positionAndOpenMenu(menu, anchorBtn, [
+        { key: "view", label: "View", onClick: () => openBriefDetails(projectId) },
+        { key: "edit", label: "Edit", disabled: editDisabled, onClick: () => openEditProjectModal(projectId) },
+        { key: "delete", label: "Delete", danger: true, onClick: () => deleteProjectRecord(projectId) }
+      ]);
+    }
+
+    function openChannelRowMenu(anchorBtn, channelId) {
+      if (!requireAuthenticatedAdmin()) return;
+      const menu = document.getElementById("projectRowActionsMenu");
+      if (!menu || !anchorBtn) return;
+
+      const keyTag = `channel:${channelId}`;
+      if (menu.classList.contains("is-open") && menu.dataset.activeKey === keyTag) {
+        closeRowActionsMenu();
+        return;
+      }
+
+      const s = getSocialChannels().find((x) => Number(x.id) === Number(channelId));
+      if (!s) return;
+
+      menu.dataset.activeKey = keyTag;
+      positionAndOpenMenu(menu, anchorBtn, [
+        {
+          key: "toggle",
+          label: s.active !== false ? "Disable" : "Enable",
+          onClick: () => toggleSocialActive(channelId)
+        },
+        { key: "edit", label: "Edit", onClick: () => openEditSocial(channelId) },
+        { key: "delete", label: "Delete", danger: true, onClick: () => deleteSocial(channelId) }
+      ]);
+    }
+
+    function openContactRowMenu(anchorBtn, contactId) {
+      if (!requireAuthenticatedAdmin()) return;
+      const menu = document.getElementById("projectRowActionsMenu");
+      if (!menu || !anchorBtn) return;
+
+      const keyTag = `contact:${contactId}`;
+      if (menu.classList.contains("is-open") && menu.dataset.activeKey === keyTag) {
+        closeRowActionsMenu();
+        return;
+      }
+
+      const c = getContacts().find((x) => Number(x.id) === Number(contactId));
+      if (!c) return;
+
+      menu.dataset.activeKey = keyTag;
+      positionAndOpenMenu(menu, anchorBtn, [
+        {
+          key: "toggle",
+          label: c.active !== false ? "Disable" : "Enable",
+          onClick: () => toggleContactActive(contactId)
+        },
+        { key: "edit", label: "Edit", onClick: () => openEditContact(contactId) },
+        { key: "delete", label: "Delete", danger: true, onClick: () => deleteContact(contactId) }
+      ]);
+    }
+
+    function openVideoRowMenu(anchorBtn, videoId) {
+      if (!requireAuthenticatedAdmin()) return;
+      const menu = document.getElementById("projectRowActionsMenu");
+      if (!menu || !anchorBtn) return;
+
+      const keyTag = `video:${videoId}`;
+      if (menu.classList.contains("is-open") && menu.dataset.activeKey === keyTag) {
+        closeRowActionsMenu();
+        return;
+      }
+
+      menu.dataset.activeKey = keyTag;
+      positionAndOpenMenu(menu, anchorBtn, [
+        { key: "edit", label: "Edit", onClick: () => openEditVideo(videoId) },
+        { key: "delete", label: "Delete", danger: true, onClick: () => deleteVideo(videoId) }
+      ]);
+    }
+
+    function openArticleRowMenu(anchorBtn, articleId) {
+      if (!requireAuthenticatedAdmin()) return;
+      const menu = document.getElementById("projectRowActionsMenu");
+      if (!menu || !anchorBtn) return;
+
+      const keyTag = `article:${articleId}`;
+      if (menu.classList.contains("is-open") && menu.dataset.activeKey === keyTag) {
+        closeRowActionsMenu();
+        return;
+      }
+
+      menu.dataset.activeKey = keyTag;
+      positionAndOpenMenu(menu, anchorBtn, [
+        { key: "edit", label: "Edit", onClick: () => openEditArt(articleId) },
+        { key: "delete", label: "Delete", danger: true, onClick: () => deleteArt(articleId) }
+      ]);
+    }
+
+    function exportProjectsToExcel() {
+      if (!requireAuthenticatedAdmin()) return;
+      const rowsToExport = Array.isArray(latestFilteredBriefs) ? latestFilteredBriefs : [];
+      const headers = [
+        "ID",
+        "Date",
+        "Source",
+        "Client",
+        "Country",
+        "Phone / WhatsApp",
+        "Email Address",
+        "Business Domain",
+        "Video Style",
+        "Status",
+        "Brief"
+      ];
+
+      const bodyRows = rowsToExport.map((b) => [
+        b.id || "",
+        b.submittedDate || "",
+        b.source || "Client",
+        b.name || "",
+        b.country || "",
+        b.phoneWhatsApp || "",
+        b.email || "",
+        b.businessDomain || "",
+        b.videoStyle || b.productionType || "",
+        b.status || "",
+        b.brief || ""
+      ]);
+
+      const tableHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8">
+          <style>
+            td, th { mso-number-format:"\\@"; vertical-align: top; }
+          </style>
+        </head>
+        <body>
+          <table border="1">
+            <thead>
+              <tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              ${
+                bodyRows.length > 0
+                  ? bodyRows
+                      .map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+                      .join("")
+                  : `<tr><td colspan="${headers.length}">No projects to export.</td></tr>`
+              }
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", tableHtml], {
+        type: "application/vnd.ms-excel;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `triera-projects-${stamp}.xls`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function openEditProjectModal(projectId) {
+      if (!requireAuthenticatedAdmin()) return;
+      const item = getInquiries().find((b) => String(b.id) === String(projectId));
+      if (!item || isFinalBriefStatus(item.status)) {
+        return;
+      }
+
+      document.getElementById("adminProjectModalTitle").textContent = `Edit Project (${item.id})`;
+      document.getElementById("editProjectId").value = item.id;
+      document.getElementById("projNameInput").value = item.name || "";
+      populateProjectFormDropdowns(
+        item.businessDomain || "",
+        item.videoStyle || item.productionType || "",
+        item.country || "Egypt"
+      );
+      document.getElementById("projPhoneInput").value = item.phoneLocal || "";
+      document.getElementById("projEmailInput").value = item.email || "";
+      document.getElementById("projBriefInput").value = item.brief || "";
+      document.getElementById("adminProjectModal").classList.add("is-open");
+    }
+
+    function deleteProjectRecord(projectId) {
+      if (!requireAuthenticatedAdmin()) return;
+      const target = getInquiries().find((b) => String(b.id) === String(projectId));
+      if (!target) return;
+      const confirmed = window.confirm(
+        `Are you sure you want to permanently delete project "${target.id}" (${target.name})? This action cannot be undone.`
+      );
+      if (!confirmed) return;
+      const remaining = getInquiries().filter((b) => String(b.id) !== String(projectId));
+      saveInquiries(remaining);
+      loadAdminDashboard();
+    }
+
+    function bindDashboardEventListeners() {
+      document.querySelectorAll(".admin-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          closeRowActionsMenu();
+          document.querySelectorAll(".admin-tab").forEach((t) => t.classList.remove("is-active"));
+          document.querySelectorAll(".admin-section").forEach((s) => s.classList.remove("is-active"));
+          tab.classList.add("is-active");
+          document.getElementById(`section-${tab.dataset.tab}`).classList.add("is-active");
+        });
+      });
+
+      document.querySelectorAll(".sub-tab").forEach((subTab) => {
+        subTab.addEventListener("click", () => {
+          closeRowActionsMenu();
+          document.querySelectorAll(".sub-tab").forEach((t) => t.classList.remove("is-active"));
+          document.querySelectorAll(".sub-panel").forEach((p) => p.classList.remove("is-active"));
+          subTab.classList.add("is-active");
+          document.getElementById(`subpanel-${subTab.dataset.subtab}`).classList.add("is-active");
+        });
+      });
+
+      // Setup forms
+      document.getElementById("addBusinessDomainForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!requireAuthenticatedAdmin()) return;
+        const input = document.getElementById("newBusinessDomainInput");
+        const val = input.value.trim();
+        if (!val) return;
+        const domains = getBusinessDomains();
+        if (!domains.some((d) => d.toLowerCase() === val.toLowerCase())) {
+          domains.push(val);
+          saveBusinessDomains(domains);
+        }
+        input.value = "";
+        loadAdminDashboard();
+      });
+
+      document.getElementById("addVideoTypeForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!requireAuthenticatedAdmin()) return;
+        const input = document.getElementById("newVideoTypeInput");
+        const val = input.value.trim();
+        if (!val) return;
+        const styles = getVideoStyles();
+        if (!styles.some((t) => t.toLowerCase() === val.toLowerCase())) {
+          styles.push(val);
+          saveVideoStyles(styles);
+        }
+        input.value = "";
+        loadAdminDashboard();
+      });
+
+      // Backup & Restore
+      document.getElementById("backupDataBtn").addEventListener("click", () => {
+        if (!requireAuthenticatedAdmin()) return;
+        const snapshot = exportFullBackupSnapshot();
+        const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `triera-ads-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      const restoreInput = document.getElementById("restoreDataFileInput");
+      document.getElementById("restoreDataTriggerBtn").addEventListener("click", () => {
+        if (!requireAuthenticatedAdmin()) return;
+        restoreInput.value = "";
+        restoreInput.click();
+      });
+
+      restoreInput.addEventListener("change", () => {
+        if (!requireAuthenticatedAdmin()) return;
+        const file = restoreInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(String(evt.target.result || "{}"));
+            if (!restoreFullBackupSnapshot(parsed)) {
+              alert("Invalid backup JSON file.");
+              return;
+            }
+            alert("Backup data restored successfully.");
+            loadAdminDashboard();
+          } catch (err) {
+            alert("Could not parse backup file.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Reach buttons
+      document.getElementById("openAddSocialModal").addEventListener("click", () => {
+        if (!requireAuthenticatedAdmin()) return;
+        document.getElementById("socialModalTitle").textContent = "Add Social Media Channel";
+        document.getElementById("editSocialId").value = "";
+        document.getElementById("existingSocialIconValue").value = "linkedin";
+        document.getElementById("socialForm").reset();
+        document.getElementById("socialOrderInput").value = getSocialChannels().length + 1;
+        document.getElementById("socialIconMode").dispatchEvent(new Event("change"));
+        document.getElementById("socialModal").classList.add("is-open");
+      });
+
+      document.getElementById("openAddContactModal").addEventListener("click", () => {
+        if (!requireAuthenticatedAdmin()) return;
+        document.getElementById("contactModalTitle").textContent = "Add Contact";
+        document.getElementById("editContactId").value = "";
+        document.getElementById("contactForm").reset();
+        document.getElementById("contactTypeSelect").value = "phone";
+        populateContactCountryDropdown("Egypt");
+        document.getElementById("contactTypeSelect").dispatchEvent(new Event("change"));
+        document.getElementById("contactModal").classList.add("is-open");
+      });
+
+      // Videos buttons & filters
+      document.getElementById("openAddVideoModal").addEventListener("click", () => {
+        if (!requireAuthenticatedAdmin()) return;
+        document.getElementById("videoModalTitle").textContent = "Upload MP4 Video";
+        document.getElementById("editVideoId").value = "";
+        document.getElementById("existingVideoUrl").value = "";
+        document.getElementById("existingVideoTimestamp").value = "";
+        document.getElementById("videoForm").reset();
+        populateVideoTypeDropdown();
+        populateVideoDomainDropdown();
+        document.getElementById("videoModal").classList.add("is-open");
+      });
+
+      document.getElementById("adminVideoStyleFilter").addEventListener("change", () => {
+        adminVideosVisibleCount = 10;
+        renderAdminVideosTable();
+      });
+      document.getElementById("adminVideoDomainFilter").addEventListener("change", () => {
+        adminVideosVisibleCount = 10;
+        renderAdminVideosTable();
+      });
+      document.getElementById("adminVideoDateFrom").addEventListener("change", () => {
+        adminVideosVisibleCount = 10;
+        renderAdminVideosTable();
+      });
+      document.getElementById("adminVideoDateTo").addEventListener("change", () => {
+        adminVideosVisibleCount = 10;
+        renderAdminVideosTable();
+      });
+      document.getElementById("adminVideoFilterReset").addEventListener("click", () => {
+        document.getElementById("adminVideoStyleFilter").value = "all";
+        document.getElementById("adminVideoDomainFilter").value = "all";
+        document.getElementById("adminVideoDateFrom").value = "";
+        document.getElementById("adminVideoDateTo").value = "";
+        adminVideosVisibleCount = 10;
+        renderAdminVideosTable();
+      });
+
+      // Articles button
+      document.getElementById("openAddArtModal").addEventListener("click", () => {
+        if (!requireAuthenticatedAdmin()) return;
+        document.getElementById("artModalTitle").textContent = "Add Article";
+        document.getElementById("editArtId").value = "";
+        document.getElementById("articleForm").reset();
+        document.getElementById("artImgUrlInput").value = "";
+        document.getElementById("artExistingImg").value = "";
+        updateArticleCounters();
+        document.getElementById("articleModal").classList.add("is-open");
+      });
+
+      // Projects buttons & filters
+      document.getElementById("exportProjectsBtn").addEventListener("click", exportProjectsToExcel);
+      document.getElementById("adminStartProjectBtn").addEventListener("click", () => {
+        if (!requireAuthenticatedAdmin()) return;
+        document.getElementById("adminProjectModalTitle").textContent = "Start Project";
+        document.getElementById("editProjectId").value = "";
+        document.getElementById("adminProjectForm").reset();
+        populateProjectFormDropdowns("", "", "Egypt");
+        document.getElementById("adminProjectModal").classList.add("is-open");
+      });
+
+      document.getElementById("briefSearchInput").addEventListener("input", () => {
+        adminBriefsVisibleCount = 10;
+        renderBriefsTable();
+      });
+      document.getElementById("briefSourceFilter").addEventListener("change", () => {
+        adminBriefsVisibleCount = 10;
+        renderBriefsTable();
+      });
+      document.getElementById("briefStatusFilter").addEventListener("change", () => {
+        adminBriefsVisibleCount = 10;
+        renderBriefsTable();
+      });
+      document.getElementById("briefCountryFilter").addEventListener("change", () => {
+        adminBriefsVisibleCount = 10;
+        renderBriefsTable();
+      });
+      document.getElementById("briefDomainFilter").addEventListener("change", () => {
+        adminBriefsVisibleCount = 10;
+        renderBriefsTable();
+      });
+      document.getElementById("briefProductionTypeFilter").addEventListener("change", () => {
+        adminBriefsVisibleCount = 10;
+        renderBriefsTable();
+      });
+      document.getElementById("briefDateFrom").addEventListener("change", () => {
+        adminBriefsVisibleCount = 10;
+        renderBriefsTable();
+      });
+      document.getElementById("briefDateTo").addEventListener("change", () => {
+        adminBriefsVisibleCount = 10;
+        renderBriefsTable();
+      });
+      document.getElementById("briefFilterReset").addEventListener("click", () => {
+        document.getElementById("briefSearchInput").value = "";
+        document.getElementById("briefSourceFilter").value = "all";
+        document.getElementById("briefStatusFilter").value = "all";
+        document.getElementById("briefCountryFilter").value = "all";
+        document.getElementById("briefDomainFilter").value = "all";
+        document.getElementById("briefProductionTypeFilter").value = "all";
+        document.getElementById("briefDateFrom").value = "";
+        document.getElementById("briefDateTo").value = "";
+        adminBriefsVisibleCount = 10;
+        renderBriefsTable();
+      });
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       try {
         localStorage.removeItem("triera_admin_reset_token_v1");
       } catch (e) {}
 
       getAdminPassword();
+      migrateLegacyBriefIds();
       populateContactCountryDropdown("Egypt");
+
+      document.addEventListener("click", (e) => {
+        const menu = document.getElementById("projectRowActionsMenu");
+        if (!menu || !menu.classList.contains("is-open")) return;
+        if (!menu.contains(e.target) && !e.target.closest(".dots-btn")) {
+          closeRowActionsMenu();
+        }
+      });
 
       document.querySelectorAll(".toggle-password-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -884,42 +1833,105 @@
         writeAuthSession(false);
         activeDetailBriefId = null;
         pendingBriefNextStatus = null;
+        closeRowActionsMenu();
         document.querySelectorAll(".modal-overlay").forEach((m) => m.classList.remove("is-open"));
         setLoginErrorVisible(false);
         setLoginSuccessVisible(false);
         applyAdminAuthState();
       });
 
-      document.querySelectorAll(".admin-tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".admin-tab").forEach((t) => t.classList.remove("is-active"));
-          document.querySelectorAll(".admin-section").forEach((s) => s.classList.remove("is-active"));
-          tab.classList.add("is-active");
-          document.getElementById(`section-${tab.dataset.tab}`).classList.add("is-active");
-        });
+      // Admin Start Project / Edit Project Modal
+      const adminProjectModal = document.getElementById("adminProjectModal");
+      const adminProjectForm = document.getElementById("adminProjectForm");
+      const projPhoneInput = document.getElementById("projPhoneInput");
+
+      projPhoneInput.addEventListener("input", () => {
+        projPhoneInput.value = projPhoneInput.value.replace(/\D+/g, "").replace(/^0+/, "");
+        projPhoneInput.setCustomValidity("");
       });
 
-      document.querySelectorAll(".sub-tab").forEach((subTab) => {
-        subTab.addEventListener("click", () => {
-          document.querySelectorAll(".sub-tab").forEach((t) => t.classList.remove("is-active"));
-          document.querySelectorAll(".sub-panel").forEach((p) => p.classList.remove("is-active"));
-          subTab.classList.add("is-active");
-          document.getElementById(`subpanel-${subTab.dataset.subtab}`).classList.add("is-active");
-        });
+      document.getElementById("closeAdminProjectModal").addEventListener("click", () => {
+        adminProjectModal.classList.remove("is-open");
       });
 
-      document.getElementById("briefStatusFilter").addEventListener("change", renderBriefsTable);
-      document.getElementById("briefCountryFilter").addEventListener("change", renderBriefsTable);
-      document.getElementById("briefDomainFilter").addEventListener("change", renderBriefsTable);
-      document.getElementById("briefDateFrom").addEventListener("change", renderBriefsTable);
-      document.getElementById("briefDateTo").addEventListener("change", renderBriefsTable);
-      document.getElementById("briefFilterReset").addEventListener("click", () => {
-        document.getElementById("briefStatusFilter").value = "all";
-        document.getElementById("briefCountryFilter").value = "all";
-        document.getElementById("briefDomainFilter").value = "all";
-        document.getElementById("briefDateFrom").value = "";
-        document.getElementById("briefDateTo").value = "";
-        renderBriefsTable();
+      adminProjectForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!requireAuthenticatedAdmin()) return;
+        const editId = document.getElementById("editProjectId").value;
+        const nameVal = document.getElementById("projNameInput").value.trim();
+        const cleanedLocal = projPhoneInput.value.replace(/\D+/g, "").replace(/^0+/, "");
+        projPhoneInput.value = cleanedLocal;
+        if (!nameVal || !/^[1-9]\d{4,14}$/.test(cleanedLocal)) {
+          projPhoneInput.setCustomValidity("Enter digits only without a leading 0.");
+          projPhoneInput.reportValidity();
+          return;
+        }
+        projPhoneInput.setCustomValidity("");
+
+        const emailInput = document.getElementById("projEmailInput");
+        if (!emailInput.checkValidity()) {
+          emailInput.reportValidity();
+          return;
+        }
+
+        const selectedCountry =
+          typeof getCountryByName === "function"
+            ? getCountryByName(document.getElementById("projCountrySelect").value)
+            : { name: "Egypt", dialCode: "+20", flag: "🇪🇬" };
+
+        const domainVal = document.getElementById("projDomainSelect").value;
+        const styleVal = document.getElementById("projStyleSelect").value;
+        const briefVal = document.getElementById("projBriefInput").value.trim();
+        if (!domainVal || !styleVal || !briefVal) return;
+
+        const list = getInquiries();
+        if (editId) {
+          const existing = list.find((b) => String(b.id) === String(editId));
+          if (!existing || isFinalBriefStatus(existing.status)) return;
+          const updated = list.map((b) =>
+            String(b.id) === String(editId)
+              ? {
+                  ...b,
+                  name: nameVal,
+                  country: selectedCountry.name,
+                  countryFlag: selectedCountry.flag,
+                  dialCode: selectedCountry.dialCode,
+                  phoneLocal: cleanedLocal,
+                  phoneWhatsApp: `${selectedCountry.dialCode} ${cleanedLocal}`,
+                  email: emailInput.value.trim(),
+                  businessDomain: domainVal,
+                  videoStyle: styleVal,
+                  productionType: styleVal,
+                  brief: briefVal
+                }
+              : b
+          );
+          saveInquiries(updated);
+        } else {
+          const nowTs = Date.now();
+          const newProject = {
+            id: generateSecureBriefId(list),
+            source: "Admin",
+            name: nameVal,
+            country: selectedCountry.name,
+            countryFlag: selectedCountry.flag,
+            dialCode: selectedCountry.dialCode,
+            phoneLocal: cleanedLocal,
+            phoneWhatsApp: `${selectedCountry.dialCode} ${cleanedLocal}`,
+            email: emailInput.value.trim(),
+            businessDomain: domainVal,
+            videoStyle: styleVal,
+            productionType: styleVal,
+            brief: briefVal,
+            status: "New",
+            submittedDate: new Date(nowTs).toISOString().slice(0, 10),
+            submittedTimestamp: nowTs
+          };
+          saveInquiries([newProject, ...list]);
+        }
+
+        adminProjectModal.classList.remove("is-open");
+        loadAdminDashboard();
       });
 
       const briefDetailModal = document.getElementById("briefDetailModal");
@@ -933,21 +1945,30 @@
         confirmBox.style.display = "none";
       });
 
-      document.getElementById("endBriefBtn").addEventListener("click", () => {
-        if (!activeDetailBriefId) return;
+      document.getElementById("progressBriefBtn").addEventListener("click", () => {
+        if (!requireAuthenticatedAdmin() || !activeDetailBriefId) return;
         const current = getInquiries().find((b) => b.id === activeDetailBriefId);
-        if (!current || isFinalBriefStatus(current.status)) return;
+        if (!current || current.status !== "New") return;
+        pendingBriefNextStatus = "Under Progress";
+        confirmText.textContent = "Confirm moving this project to Under Progress?";
+        confirmBox.style.display = "block";
+      });
+
+      document.getElementById("endBriefBtn").addEventListener("click", () => {
+        if (!requireAuthenticatedAdmin() || !activeDetailBriefId) return;
+        const current = getInquiries().find((b) => b.id === activeDetailBriefId);
+        if (!current || current.status !== "Under Progress") return;
         pendingBriefNextStatus = "Ended";
-        confirmText.textContent = "Confirm marking this project brief as Ended?";
+        confirmText.textContent = "Confirm marking this project as Ended?";
         confirmBox.style.display = "block";
       });
 
       document.getElementById("cancelBriefBtn").addEventListener("click", () => {
-        if (!activeDetailBriefId) return;
+        if (!requireAuthenticatedAdmin() || !activeDetailBriefId) return;
         const current = getInquiries().find((b) => b.id === activeDetailBriefId);
         if (!current || isFinalBriefStatus(current.status)) return;
         pendingBriefNextStatus = "Cancelled";
-        confirmText.textContent = "Confirm marking this project brief as Cancelled?";
+        confirmText.textContent = "Confirm marking this project as Cancelled?";
         confirmBox.style.display = "block";
       });
 
@@ -957,7 +1978,7 @@
       });
 
       document.getElementById("confirmStatusBtn").addEventListener("click", () => {
-        if (!activeDetailBriefId || !pendingBriefNextStatus) return;
+        if (!requireAuthenticatedAdmin() || !activeDetailBriefId || !pendingBriefNextStatus) return;
         const nextStatus = pendingBriefNextStatus;
         const updated = getInquiries().map((b) =>
           b.id === activeDetailBriefId ? { ...b, status: nextStatus } : b
@@ -966,34 +1987,6 @@
         pendingBriefNextStatus = null;
         confirmBox.style.display = "none";
         refreshBriefDetailModalContent(activeDetailBriefId);
-        loadAdminDashboard();
-      });
-
-      document.getElementById("addBusinessDomainForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const input = document.getElementById("newBusinessDomainInput");
-        const val = input.value.trim();
-        if (!val) return;
-        const domains = getBusinessDomains();
-        if (!domains.includes(val)) {
-          domains.push(val);
-          saveBusinessDomains(domains);
-        }
-        input.value = "";
-        loadAdminDashboard();
-      });
-
-      document.getElementById("addVideoTypeForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const input = document.getElementById("newVideoTypeInput");
-        const val = input.value.trim();
-        if (!val) return;
-        const types = getVideoTypes();
-        if (!types.includes(val)) {
-          types.push(val);
-          saveVideoTypes(types);
-        }
-        input.value = "";
         loadAdminDashboard();
       });
 
@@ -1021,6 +2014,10 @@
         document.getElementById("socialFileGroup").style.display = iconMode.value === "upload" ? "block" : "none";
       });
 
+      document.getElementById("artTitleEn").addEventListener("input", updateArticleCounters);
+      document.getElementById("artExcerptEn").addEventListener("input", updateArticleCounters);
+      document.getElementById("artDescriptionEn").addEventListener("input", updateArticleCounters);
+
       applyAdminAuthState();
     });
 
@@ -1028,34 +2025,58 @@
       const target = getInquiries().find((b) => b.id === id);
       if (!target) return;
 
+      const domains = getBusinessDomains();
+      const videoStyles = getVideoStyles();
+      const styleVal = target.videoStyle || target.productionType || "";
+      const domainStyle = getCategoryBadgeStyle(target.businessDomain, domains, 0);
+      const prodStyle = getCategoryBadgeStyle(styleVal, videoStyles, 5);
+
       const countryDisplay = target.country
         ? `${target.countryFlag || ""} ${target.country} (${target.dialCode || ""})`.trim()
         : "-";
 
       document.getElementById("briefDetailContent").innerHTML = `
-        <div><strong>ID:</strong> ${target.id}</div>
-        <div><strong>Name:</strong> ${target.name}</div>
-        <div><strong>Phone / WhatsApp:</strong> ${target.phoneWhatsApp}</div>
-        <div><strong>Country:</strong> ${countryDisplay}</div>
-        <div><strong>Email:</strong> ${target.email}</div>
-        <div><strong>Business Domain:</strong> ${target.businessDomain || "-"}</div>
-        <div><strong>Production Type:</strong> ${target.productionType}</div>
-        <div><strong>Submitted Date:</strong> ${target.submittedDate}</div>
-        <div><strong>Status:</strong> <span class="badge-status ${statusBadgeClass(target.status)}">${target.status}</span></div>
-        <div><strong>Brief:</strong><br>${target.brief || ""}</div>
+        <div><strong>ID:</strong> <span class="brief-id-code">${escapeHtml(target.id)}</span></div>
+        <div><strong>Date:</strong> ${escapeHtml(target.submittedDate)}</div>
+        <div><strong>Source:</strong> ${escapeHtml(target.source || "Client")}</div>
+        <div><strong>Client:</strong> ${escapeHtml(target.name)}</div>
+        <div><strong>Country:</strong> ${escapeHtml(countryDisplay)}</div>
+        <div><strong>Contacts:</strong> ${escapeHtml(target.phoneWhatsApp)} • ${escapeHtml(target.email)}</div>
+        <div><strong>Business Domain:</strong> ${
+          target.businessDomain
+            ? `<span class="badge-category" style="${domainStyle}">${escapeHtml(target.businessDomain)}</span>`
+            : "-"
+        }</div>
+        <div><strong>Video Style:</strong> ${
+          styleVal
+            ? `<span class="badge-category" style="${prodStyle}">${escapeHtml(styleVal)}</span>`
+            : "-"
+        }</div>
+        <div><strong>Status:</strong> <span class="badge-status ${statusBadgeClass(target.status)}">${escapeHtml(target.status)}</span></div>
+        <div><strong>Brief:</strong><br>${escapeHtml(target.brief || "")}</div>
       `;
 
+      const isNew = target.status === "New";
+      const isInProgress = target.status === "Under Progress";
       const locked = isFinalBriefStatus(target.status);
+
+      const progressBtn = document.getElementById("progressBriefBtn");
       const endBtn = document.getElementById("endBriefBtn");
       const cancelBtn = document.getElementById("cancelBriefBtn");
       const closeBtn = document.getElementById("closeBriefDetailModal");
 
-      [endBtn, cancelBtn].forEach((btn) => {
-        if (!btn) return;
-        btn.disabled = locked;
-        btn.classList.toggle("is-dimmed", locked);
-      });
-
+      if (progressBtn) {
+        progressBtn.disabled = !isNew;
+        progressBtn.classList.toggle("is-dimmed", !isNew);
+      }
+      if (endBtn) {
+        endBtn.disabled = !isInProgress;
+        endBtn.classList.toggle("is-dimmed", !isInProgress);
+      }
+      if (cancelBtn) {
+        cancelBtn.disabled = locked;
+        cancelBtn.classList.toggle("is-dimmed", locked);
+      }
       if (closeBtn) {
         closeBtn.disabled = false;
         closeBtn.classList.remove("is-dimmed");
@@ -1063,25 +2084,20 @@
     }
 
     function openBriefDetails(id) {
-      let list = getInquiries();
-      const target = list.find((b) => b.id === id);
+      if (!requireAuthenticatedAdmin()) return;
+      const target = getInquiries().find((b) => b.id === id);
       if (!target) return;
-
-      if (!isFinalBriefStatus(target.status)) {
-        target.status = "Under Progress";
-        list = list.map((b) => (b.id === id ? target : b));
-        saveInquiries(list);
-      }
 
       activeDetailBriefId = id;
       pendingBriefNextStatus = null;
       document.getElementById("briefConfirmBox").style.display = "none";
       refreshBriefDetailModalContent(id);
       document.getElementById("briefDetailModal").classList.add("is-open");
-      loadAdminDashboard();
     }
 
     function populateBriefFilterDropdowns() {
+      const allBriefs = getInquiries();
+
       const countrySel = document.getElementById("briefCountryFilter");
       if (countrySel && typeof MIDDLE_EAST_GULF_COUNTRIES !== "undefined") {
         const curCountry = countrySel.value || "all";
@@ -1098,29 +2114,71 @@
       const domainSel = document.getElementById("briefDomainFilter");
       if (domainSel && typeof getBusinessDomains === "function") {
         const curDomain = domainSel.value || "all";
-        const domains = getBusinessDomains();
+        const unionDomains = buildUnionCategoryList(
+          getBusinessDomains(),
+          allBriefs.map((b) => b.businessDomain)
+        );
         domainSel.innerHTML =
           `<option value="all">All Domains</option>` +
-          domains.map((d) => `<option value="${d}">${d}</option>`).join("");
+          unionDomains.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
         domainSel.value = Array.from(domainSel.options).some((o) => o.value === curDomain)
           ? curDomain
+          : "all";
+      }
+
+      const prodTypeSel = document.getElementById("briefProductionTypeFilter");
+      if (prodTypeSel && typeof getVideoStyles === "function") {
+        const curProd = prodTypeSel.value || "all";
+        const unionStyles = buildUnionCategoryList(
+          getVideoStyles(),
+          allBriefs.map((b) => b.videoStyle || b.productionType)
+        );
+        prodTypeSel.innerHTML =
+          `<option value="all">All Styles</option>` +
+          unionStyles.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        prodTypeSel.value = Array.from(prodTypeSel.options).some((o) => o.value === curProd)
+          ? curProd
           : "all";
       }
     }
 
     function renderBriefsTable() {
+      if (!dashboardMounted) return;
       populateBriefFilterDropdowns();
+      const searchQuery = (document.getElementById("briefSearchInput").value || "")
+        .trim()
+        .toLowerCase();
+      const sourceFilter = document.getElementById("briefSourceFilter").value;
       const statusFilter = document.getElementById("briefStatusFilter").value;
       const countryFilter = document.getElementById("briefCountryFilter").value;
       const domainFilter = document.getElementById("briefDomainFilter").value;
+      const prodTypeFilter = document.getElementById("briefProductionTypeFilter").value;
       const fromDate = document.getElementById("briefDateFrom").value;
       const toDate = document.getElementById("briefDateTo").value;
 
+      const domains = getBusinessDomains();
+      const videoStyles = getVideoStyles();
+
       const filtered = getInquiries()
         .filter((b) => {
+          const styleVal = b.videoStyle || b.productionType || "";
+          if (searchQuery) {
+            const haystack = [
+              b.id || "",
+              b.name || "",
+              b.email || "",
+              b.phoneWhatsApp || "",
+              b.phoneLocal || ""
+            ]
+              .join(" ")
+              .toLowerCase();
+            if (!haystack.includes(searchQuery)) return false;
+          }
+          if (sourceFilter !== "all" && (b.source || "Client") !== sourceFilter) return false;
           if (statusFilter !== "all" && b.status !== statusFilter) return false;
           if (countryFilter !== "all" && (b.country || "") !== countryFilter) return false;
           if (domainFilter !== "all" && (b.businessDomain || "") !== domainFilter) return false;
+          if (prodTypeFilter !== "all" && styleVal !== prodTypeFilter) return false;
           if (fromDate && (b.submittedDate || "") < fromDate) return false;
           if (toDate && (b.submittedDate || "") > toDate) return false;
           return true;
@@ -1131,34 +2189,187 @@
           return tsB - tsA;
         });
 
+      latestFilteredBriefs = filtered;
+
       const tbody = document.getElementById("briefsTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;">No briefs match the selected filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;">No projects match the selected filter.</td></tr>`;
+        renderLazyFooterButton("adminBriefsLazyFooter", 0, 0, () => {});
         return;
       }
 
-      tbody.innerHTML = filtered
+      const slice = filtered.slice(0, adminBriefsVisibleCount);
+      tbody.innerHTML = slice
         .map((b) => {
-          const countryCell = b.country ? `${b.countryFlag || ""} ${b.country}`.trim() : "-";
+          const countryCell = b.country ? `${b.countryFlag || ""} ${escapeHtml(b.country)}`.trim() : "-";
+          const styleVal = b.videoStyle || b.productionType || "";
+          const domainStyle = getCategoryBadgeStyle(b.businessDomain, domains, 0);
+          const prodStyle = getCategoryBadgeStyle(styleVal, videoStyles, 5);
+          const srcLabel = b.source === "Admin" ? "Admin" : "Client";
+
           return `
           <tr>
-            <td><strong>${b.id}</strong></td>
-            <td><strong>${b.name}</strong></td>
-            <td>${b.phoneWhatsApp}<br><small class="muted">${b.email}</small></td>
-            <td>${countryCell}</td>
-            <td>${b.businessDomain ? `<span class="badge" style="margin:0;">${b.businessDomain}</span>` : "-"}</td>
-            <td><span class="badge" style="margin:0;">${b.productionType}</span></td>
-            <td>${b.submittedDate}</td>
-            <td><span class="badge-status ${statusBadgeClass(b.status)}">${b.status}</span></td>
+            <td><span class="brief-id-code">${escapeHtml(b.id)}</span></td>
+            <td style="white-space:nowrap;">${escapeHtml(b.submittedDate)}</td>
+            <td><span class="badge" style="margin:0;">${escapeHtml(srcLabel)}</span></td>
+            <td><strong>${escapeHtml(b.name)}</strong></td>
+            <td style="white-space:nowrap;">${countryCell}</td>
+            <td>${escapeHtml(b.phoneWhatsApp)}<br><small class="muted">${escapeHtml(b.email)}</small></td>
+            <td>${
+              b.businessDomain
+                ? `<span class="badge-category" style="${domainStyle}">${escapeHtml(b.businessDomain)}</span>`
+                : "-"
+            }</td>
+            <td>${
+              styleVal
+                ? `<span class="badge-category" style="${prodStyle}">${escapeHtml(styleVal)}</span>`
+                : "-"
+            }</td>
+            <td><span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(b.status)}</span></td>
             <td>
-              <button type="button" class="btn btn--primary btn--sm" onclick="openBriefDetails('${b.id}')">Details</button>
+              <div class="row-actions-wrap">
+                <button type="button" class="dots-btn" aria-label="Project actions" onclick="openRowActionsMenu(this, '${escapeHtml(b.id)}')">⋮</button>
+              </div>
             </td>
           </tr>`;
         })
         .join("");
+
+      renderLazyFooterButton("adminBriefsLazyFooter", slice.length, filtered.length, () => {
+        adminBriefsVisibleCount += 10;
+        renderBriefsTable();
+      });
+    }
+
+    function populateAdminVideoFilters() {
+      const allVideos = getVideos();
+
+      const styleSel = document.getElementById("adminVideoStyleFilter");
+      if (styleSel) {
+        const curStyle = styleSel.value || "all";
+        const unionStyles = buildUnionCategoryList(
+          getVideoStyles(),
+          allVideos.map((v) => v.videoStyle || v.type)
+        );
+        styleSel.innerHTML =
+          `<option value="all">All Styles</option>` +
+          unionStyles.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        styleSel.value = Array.from(styleSel.options).some((o) => o.value === curStyle) ? curStyle : "all";
+      }
+
+      const domainSel = document.getElementById("adminVideoDomainFilter");
+      if (domainSel) {
+        const curDomain = domainSel.value || "all";
+        const unionDomains = buildUnionCategoryList(
+          getBusinessDomains(),
+          allVideos.map((v) => v.businessDomain)
+        );
+        domainSel.innerHTML =
+          `<option value="all">All Domains</option>` +
+          unionDomains.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+        domainSel.value = Array.from(domainSel.options).some((o) => o.value === curDomain) ? curDomain : "all";
+      }
+    }
+
+    function renderAdminVideosTable() {
+      if (!dashboardMounted) return;
+      populateAdminVideoFilters();
+      const styleFilter = document.getElementById("adminVideoStyleFilter").value;
+      const domainFilter = document.getElementById("adminVideoDomainFilter").value;
+      const fromDate = document.getElementById("adminVideoDateFrom").value;
+      const toDate = document.getElementById("adminVideoDateTo").value;
+
+      const videoStyles = getVideoStyles();
+      const domains = getBusinessDomains();
+
+      const videos = getVideos()
+        .filter((v) => {
+          const styleVal = v.videoStyle || v.type || "";
+          if (styleFilter !== "all" && styleVal !== styleFilter) return false;
+          if (domainFilter !== "all" && (v.businessDomain || "") !== domainFilter) return false;
+          if (fromDate && (v.date || "") < fromDate) return false;
+          if (toDate && (v.date || "") > toDate) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          const tsA = Number(a.timestamp) || new Date(a.date || 0).getTime();
+          const tsB = Number(b.timestamp) || new Date(b.date || 0).getTime();
+          return tsB - tsA;
+        });
+
+      const tbody = document.getElementById("videosTableBody");
+      if (videos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No videos match the selected filter.</td></tr>`;
+        renderLazyFooterButton("adminVideosLazyFooter", 0, 0, () => {});
+        return;
+      }
+
+      const slice = videos.slice(0, adminVideosVisibleCount);
+      tbody.innerHTML = slice
+        .map((v) => {
+          const styleVal = v.videoStyle || v.type || "";
+          const vStyle = getCategoryBadgeStyle(styleVal, videoStyles, 5);
+          const dStyle = getCategoryBadgeStyle(v.businessDomain, domains, 0);
+          return `
+          <tr>
+            <td><video data-video-src="${escapeHtml(v.videoUrl)}" style="width:120px; height:68px; object-fit:cover; border-radius:6px; background:#0F172A;" muted preload="none"></video></td>
+            <td><strong>${escapeHtml(v.title)}</strong>${v.description ? `<br><small class="muted">${escapeHtml(v.description)}</small>` : ""}</td>
+            <td><span class="badge-category" style="${vStyle}">${escapeHtml(styleVal)}</span></td>
+            <td>${v.businessDomain ? `<span class="badge-category" style="${dStyle}">${escapeHtml(v.businessDomain)}</span>` : "-"}</td>
+            <td><small>${formatTimestampLabel(v.timestamp || v.date)}</small></td>
+            <td>
+              <div class="row-actions-wrap">
+                <button type="button" class="dots-btn" aria-label="Video actions" onclick="openVideoRowMenu(this, ${v.id})">⋮</button>
+              </div>
+            </td>
+          </tr>`;
+        })
+        .join("");
+
+      if (typeof window.hydrateIDBVideoElements === "function") {
+        window.hydrateIDBVideoElements(tbody);
+      }
+
+      renderLazyFooterButton("adminVideosLazyFooter", slice.length, videos.length, () => {
+        adminVideosVisibleCount += 10;
+        renderAdminVideosTable();
+      });
+    }
+
+    function renderAdminArticlesTable() {
+      if (!dashboardMounted) return;
+      const articles = getArticles();
+      const tbody = document.getElementById("articlesTableBody");
+      if (!articles.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No articles yet.</td></tr>`;
+        renderLazyFooterButton("adminArticlesLazyFooter", 0, 0, () => {});
+        return;
+      }
+      const slice = articles.slice(0, adminArticlesVisibleCount);
+      tbody.innerHTML = slice
+        .map(
+          (a) => `
+        <tr>
+          <td><img src="${escapeHtml(a.image)}" style="width:3.6rem; height:2.2rem; object-fit:cover; border-radius:4px;"></td>
+          <td><strong>${escapeHtml(a.titleEn)}</strong></td>
+          <td>${escapeHtml(a.readTime)}</td>
+          <td>
+            <div class="row-actions-wrap">
+              <button type="button" class="dots-btn" aria-label="Article actions" onclick="openArticleRowMenu(this, ${a.id})">⋮</button>
+            </div>
+          </td>
+        </tr>`
+        )
+        .join("");
+
+      renderLazyFooterButton("adminArticlesLazyFooter", slice.length, articles.length, () => {
+        adminArticlesVisibleCount += 10;
+        renderAdminArticlesTable();
+      });
     }
 
     function removeBusinessDomain(domainName) {
+      if (!requireAuthenticatedAdmin()) return;
       if (!confirm(`Remove "${domainName}"?`)) return;
       saveBusinessDomains(getBusinessDomains().filter((d) => d !== domainName));
       loadAdminDashboard();
@@ -1166,13 +2377,24 @@
 
     function populateVideoTypeDropdown(selectedVal) {
       const select = document.getElementById("videoTypeSelect");
-      const types = getVideoTypes();
-      select.innerHTML = types.map((t) => `<option value="${t}" ${t === selectedVal ? "selected" : ""}>${t}</option>`).join("");
+      if (!select) return;
+      const styles = getVideoStyles();
+      select.innerHTML = styles.map((t) => `<option value="${escapeHtml(t)}" ${t === selectedVal ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
+    }
+
+    function populateVideoDomainDropdown(selectedVal) {
+      const select = document.getElementById("videoDomainSelect");
+      if (!select) return;
+      const domains = getBusinessDomains();
+      select.innerHTML = domains.length
+        ? domains.map((d) => `<option value="${escapeHtml(d)}" ${d === selectedVal ? "selected" : ""}>${escapeHtml(d)}</option>`).join("")
+        : `<option value="General Business">General Business</option>`;
     }
 
     function removeVideoType(typeName) {
+      if (!requireAuthenticatedAdmin()) return;
       if (!confirm(`Remove "${typeName}"?`)) return;
-      saveVideoTypes(getVideoTypes().filter((t) => t !== typeName));
+      saveVideoStyles(getVideoStyles().filter((t) => t !== typeName));
       loadAdminDashboard();
     }
 
@@ -1183,6 +2405,7 @@
     }
 
     function renderContactsTable() {
+      if (!dashboardMounted) return;
       const tbody = document.getElementById("contactsTableBody");
       if (!tbody || typeof getContacts !== "function") return;
       const contacts = getContacts();
@@ -1205,18 +2428,18 @@
           }
           return `
           <tr>
-            <td><strong>${c.label || "-"}</strong>${extraBadge}</td>
+            <td><strong>${escapeHtml(c.label || "-")}</strong>${extraBadge}</td>
             <td><span class="badge" style="margin:0;">${formatContactTypeLabel(c.type)}</span></td>
-            <td>${displayVal}</td>
+            <td>${escapeHtml(displayVal)}</td>
             <td>
               <span class="badge-status ${c.active !== false ? "status-active" : "status-hidden"}">
                 ${c.active !== false ? "Active" : "Disabled"}
               </span>
             </td>
             <td>
-              <button class="btn btn--ghost btn--sm" onclick="toggleContactActive(${c.id})">${c.active !== false ? "Disable" : "Enable"}</button>
-              <button class="btn btn--ghost btn--sm" onclick="openEditContact(${c.id})">Edit</button>
-              <button class="btn btn--ghost btn--sm" onclick="deleteContact(${c.id})" style="color:#B91C1C;">Delete</button>
+              <div class="row-actions-wrap">
+                <button type="button" class="dots-btn" aria-label="Contact actions" onclick="openContactRowMenu(this, ${c.id})">⋮</button>
+              </div>
             </td>
           </tr>`;
         })
@@ -1224,16 +2447,15 @@
     }
 
     function loadAdminDashboard() {
+      if (!requireAuthenticatedAdmin() || !dashboardMounted) return;
+      closeRowActionsMenu();
+
       const briefs = getInquiries();
       const articles = getArticles();
       const socials = getSocialChannels();
-      const videoTypes = getVideoTypes();
+      const videoStyles = getVideoStyles();
       const domains = getBusinessDomains();
-      const videos = getVideos().sort((a, b) => {
-        const tsA = Number(a.timestamp) || new Date(a.date || 0).getTime();
-        const tsB = Number(b.timestamp) || new Date(b.date || 0).getTime();
-        return tsB - tsA;
-      });
+      const videos = getVideos();
 
       document.getElementById("briefsCountBadge").textContent = briefs.length;
       document.getElementById("statBriefs").textContent = briefs.length;
@@ -1242,46 +2464,32 @@
       document.getElementById("statArticles").textContent = articles.length;
 
       document.getElementById("businessDomainsChips").innerHTML = domains
-        .map(
-          (d) => `
-          <span class="type-pill">
-            <span>${d}</span>
+        .map((d) => {
+          const chipStyle = getCategoryBadgeStyle(d, domains, 0);
+          return `
+          <span class="type-pill" style="${chipStyle}">
+            <span>${escapeHtml(d)}</span>
             <button type="button" onclick="removeBusinessDomain('${d.replace(/'/g, "\\'")}')" title="Remove">×</button>
-          </span>`
-        )
+          </span>`;
+        })
         .join("");
 
-      renderBriefsTable();
-
-      document.getElementById("videoTypesChips").innerHTML = videoTypes
-        .map(
-          (t) => `
-          <span class="type-pill">
-            <span>${t}</span>
+      document.getElementById("videoTypesChips").innerHTML = videoStyles
+        .map((t) => {
+          const chipStyle = getCategoryBadgeStyle(t, videoStyles, 5);
+          return `
+          <span class="type-pill" style="${chipStyle}">
+            <span>${escapeHtml(t)}</span>
             <button type="button" onclick="removeVideoType('${t.replace(/'/g, "\\'")}')" title="Remove">×</button>
-          </span>`
-        )
+          </span>`;
+        })
         .join("");
-      populateVideoTypeDropdown();
 
-      document.getElementById("videosTableBody").innerHTML =
-        videos.length === 0
-          ? `<tr><td colspan="5" style="text-align:center;">No videos yet.</td></tr>`
-          : videos
-              .map(
-                (v) => `
-            <tr>
-              <td><video src="${v.videoUrl}" style="width:120px; height:68px; object-fit:cover; border-radius:6px; background:#0F172A;" muted></video></td>
-              <td><strong>${v.title}</strong>${v.description ? `<br><small class="muted">${v.description}</small>` : ""}</td>
-              <td><span class="badge" style="margin:0;">${v.type}</span></td>
-              <td><small>${formatTimestampLabel(v.timestamp || v.date)}</small></td>
-              <td>
-                <button class="btn btn--ghost btn--sm" onclick="openEditVideo(${v.id})">Edit</button>
-                <button class="btn btn--ghost btn--sm" onclick="deleteVideo(${v.id})" style="color:#B91C1C;">Delete</button>
-              </td>
-            </tr>`
-              )
-              .join("");
+      populateVideoTypeDropdown();
+      populateVideoDomainDropdown();
+      renderAdminVideosTable();
+      renderAdminArticlesTable();
+      renderBriefsTable();
 
       document.getElementById("socialsTableBody").innerHTML =
         socials.length === 0
@@ -1292,38 +2500,23 @@
             <tr>
               <td><strong>${s.order || 1}</strong></td>
               <td><span class="icon-preview-box">${renderSocialIconHTML(s)}</span></td>
-              <td><strong>${s.name}</strong></td>
-              <td>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener" style="color:var(--navy); text-decoration:underline;">${s.url}</a>` : `<span class="muted">Not set yet</span>`}</td>
+              <td><strong>${escapeHtml(s.name)}</strong></td>
+              <td>${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener" style="color:var(--navy); text-decoration:underline;">${escapeHtml(s.url)}</a>` : `<span class="muted">Not set yet</span>`}</td>
               <td>
                 <span class="badge-status ${s.active !== false ? "status-active" : "status-hidden"}">
                   ${s.active !== false ? "Active" : "Disabled"}
                 </span>
               </td>
               <td>
-                <button class="btn btn--ghost btn--sm" onclick="toggleSocialActive(${s.id})">${s.active !== false ? "Disable" : "Enable"}</button>
-                <button class="btn btn--ghost btn--sm" onclick="openEditSocial(${s.id})">Edit</button>
-                <button class="btn btn--ghost btn--sm" onclick="deleteSocial(${s.id})" style="color:#B91C1C;">Delete</button>
+                <div class="row-actions-wrap">
+                  <button type="button" class="dots-btn" aria-label="Channel actions" onclick="openChannelRowMenu(this, ${s.id})">⋮</button>
+                </div>
               </td>
             </tr>`
               )
               .join("");
 
       renderContactsTable();
-
-      document.getElementById("articlesTableBody").innerHTML = articles
-        .map(
-          (a) => `
-        <tr>
-          <td><img src="${a.image}" style="width:3rem; height:2.2rem; object-fit:cover; border-radius:4px;"></td>
-          <td><strong>${a.titleEn}</strong></td>
-          <td>${a.readTime}</td>
-          <td>
-            <button class="btn btn--ghost btn--sm" onclick="openEditArt(${a.id})">Edit</button>
-            <button class="btn btn--ghost btn--sm" onclick="deleteArt(${a.id})" style="color:#B91C1C;">Delete</button>
-          </td>
-        </tr>`
-        )
-        .join("");
 
       if (typeof window.renderDynamicFooterSocials === "function") {
         window.renderDynamicFooterSocials();
@@ -1335,18 +2528,10 @@
 
     // Contact Modal
     const contactModal = document.getElementById("contactModal");
-    document.getElementById("openAddContactModal").onclick = () => {
-      document.getElementById("contactModalTitle").textContent = "Add Contact";
-      document.getElementById("editContactId").value = "";
-      document.getElementById("contactForm").reset();
-      document.getElementById("contactTypeSelect").value = "phone";
-      populateContactCountryDropdown("Egypt");
-      document.getElementById("contactTypeSelect").dispatchEvent(new Event("change"));
-      contactModal.classList.add("is-open");
-    };
     document.getElementById("closeContactModal").onclick = () => contactModal.classList.remove("is-open");
 
     function openEditContact(id) {
+      if (!requireAuthenticatedAdmin()) return;
       const c = getContacts().find((x) => x.id === id);
       if (!c) return;
       document.getElementById("contactModalTitle").textContent = "Edit Contact";
@@ -1377,6 +2562,7 @@
 
     document.getElementById("contactForm").onsubmit = (e) => {
       e.preventDefault();
+      if (!requireAuthenticatedAdmin()) return;
       const id = document.getElementById("editContactId").value;
       const label = document.getElementById("contactLabelInput").value.trim();
       const type = document.getElementById("contactTypeSelect").value;
@@ -1454,109 +2640,121 @@
     };
 
     function toggleContactActive(id) {
+      if (!requireAuthenticatedAdmin()) return;
       saveContacts(getContacts().map((c) => (c.id === id ? { ...c, active: c.active === false } : c)));
       loadAdminDashboard();
     }
 
     function deleteContact(id) {
+      if (!requireAuthenticatedAdmin()) return;
       if (confirm("Delete contact?")) {
         saveContacts(getContacts().filter((x) => x.id !== id));
         loadAdminDashboard();
       }
     }
 
-    // Video Modal
+    // Video Modal (IndexedDB + Path/URL support)
     const videoModal = document.getElementById("videoModal");
-    document.getElementById("openAddVideoModal").onclick = () => {
-      document.getElementById("videoModalTitle").textContent = "Upload MP4 Video";
-      document.getElementById("editVideoId").value = "";
-      document.getElementById("existingVideoUrl").value = "";
-      document.getElementById("existingVideoTimestamp").value = "";
-      document.getElementById("videoForm").reset();
-      populateVideoTypeDropdown();
-      videoModal.classList.add("is-open");
-    };
     document.getElementById("closeVideoModal").onclick = () => videoModal.classList.remove("is-open");
 
     function openEditVideo(id) {
+      if (!requireAuthenticatedAdmin()) return;
       const v = getVideos().find((x) => x.id === id);
       if (!v) return;
       document.getElementById("videoModalTitle").textContent = "Edit Video";
       document.getElementById("editVideoId").value = v.id;
       document.getElementById("videoTitleInput").value = v.title || "";
-      populateVideoTypeDropdown(v.type);
+      populateVideoTypeDropdown(v.videoStyle || v.type);
+      populateVideoDomainDropdown(v.businessDomain);
       document.getElementById("existingVideoUrl").value = v.videoUrl || "";
+      document.getElementById("videoPathUrlInput").value =
+        v.videoUrl && !String(v.videoUrl).startsWith("idb://") && !String(v.videoUrl).startsWith("data:")
+          ? v.videoUrl
+          : "";
+      document.getElementById("videoMp4File").value = "";
       document.getElementById("existingVideoTimestamp").value = v.timestamp || Date.now();
       document.getElementById("videoDescInput").value = v.description || "";
       videoModal.classList.add("is-open");
     }
 
-    document.getElementById("videoForm").onsubmit = (e) => {
+    document.getElementById("videoForm").onsubmit = async (e) => {
       e.preventDefault();
+      if (!requireAuthenticatedAdmin()) return;
       const id = document.getElementById("editVideoId").value;
       const title = document.getElementById("videoTitleInput").value.trim();
-      const type = document.getElementById("videoTypeSelect").value;
+      const videoStyle = document.getElementById("videoTypeSelect").value;
+      const businessDomain = document.getElementById("videoDomainSelect").value;
       const description = document.getElementById("videoDescInput").value.trim();
+      const manualPathUrl = document.getElementById("videoPathUrlInput").value.trim();
       const existingUrl = document.getElementById("existingVideoUrl").value;
       const existingTs = document.getElementById("existingVideoTimestamp").value;
       const mp4File = document.getElementById("videoMp4File").files[0];
 
-      const commitVideo = (finalUrl) => {
-        if (!finalUrl) {
-          alert("Please choose an MP4 file.");
-          return;
-        }
-        const ts = id && existingTs ? Number(existingTs) : Date.now();
-        const entry = {
-          id: id ? parseInt(id, 10) : Date.now(),
-          title,
-          type,
-          timestamp: ts,
-          date: new Date(ts).toISOString().slice(0, 10),
-          description,
-          videoUrl: finalUrl
-        };
-        let list = getVideos();
-        list = id ? list.map((x) => (x.id == id ? entry : x)) : [entry, ...list];
-        const saved = saveVideos(list);
-        if (!saved) {
-          alert("File size exceeds browser localStorage limit. Try a smaller MP4 clip.");
-          return;
-        }
-        videoModal.classList.remove("is-open");
-        loadAdminDashboard();
-      };
+      const videoId = id ? parseInt(id, 10) : Date.now();
+      let finalUrl = manualPathUrl || existingUrl;
 
       if (mp4File) {
-        const reader = new FileReader();
-        reader.onload = (evt) => commitVideo(evt.target.result);
-        reader.readAsDataURL(mp4File);
-      } else {
-        commitVideo(existingUrl);
+        try {
+          if (typeof saveVideoBlobToIDB === "function") {
+            finalUrl = await saveVideoBlobToIDB(`vid_${videoId}`, mp4File);
+          } else {
+            alert("Browser IndexedDB storage is unavailable.");
+            return;
+          }
+        } catch (err) {
+          alert("Could not store video file in browser IndexedDB.");
+          return;
+        }
+      } else if (manualPathUrl && existingUrl && existingUrl.startsWith("idb://") && typeof deleteVideoBlobFromIDB === "function") {
+        await deleteVideoBlobFromIDB(existingUrl);
       }
+
+      if (!finalUrl) {
+        alert("Please provide a video path/URL or choose an MP4 file.");
+        return;
+      }
+
+      const ts = id && existingTs ? Number(existingTs) : Date.now();
+      const entry = {
+        id: videoId,
+        title,
+        type: videoStyle,
+        videoStyle,
+        businessDomain,
+        timestamp: ts,
+        date: new Date(ts).toISOString().slice(0, 10),
+        description,
+        videoUrl: finalUrl
+      };
+
+      let list = getVideos();
+      list = id ? list.map((x) => (x.id == id ? entry : x)) : [entry, ...list];
+      const saved = saveVideos(list);
+      if (!saved) {
+        alert("Could not save video metadata in storage.");
+        return;
+      }
+      videoModal.classList.remove("is-open");
+      loadAdminDashboard();
     };
 
-    function deleteVideo(id) {
-      if (confirm("Delete video?")) {
-        saveVideos(getVideos().filter((x) => x.id !== id));
-        loadAdminDashboard();
+    async function deleteVideo(id) {
+      if (!requireAuthenticatedAdmin()) return;
+      if (!confirm("Delete video?")) return;
+      const target = getVideos().find((x) => x.id === id);
+      if (target && typeof deleteVideoBlobFromIDB === "function") {
+        await deleteVideoBlobFromIDB(target.videoUrl);
       }
+      saveVideos(getVideos().filter((x) => x.id !== id));
+      loadAdminDashboard();
     }
 
     // Social Media Modal
     const socialModal = document.getElementById("socialModal");
-    document.getElementById("openAddSocialModal").onclick = () => {
-      document.getElementById("socialModalTitle").textContent = "Add Social Media Channel";
-      document.getElementById("editSocialId").value = "";
-      document.getElementById("existingSocialIconValue").value = "linkedin";
-      document.getElementById("socialForm").reset();
-      document.getElementById("socialOrderInput").value = getSocialChannels().length + 1;
-      document.getElementById("socialIconMode").dispatchEvent(new Event("change"));
-      socialModal.classList.add("is-open");
-    };
     document.getElementById("closeSocialModal").onclick = () => socialModal.classList.remove("is-open");
 
     function openEditSocial(id) {
+      if (!requireAuthenticatedAdmin()) return;
       const s = getSocialChannels().find((x) => x.id === id);
       if (!s) return;
       document.getElementById("socialModalTitle").textContent = "Edit Social Media Channel";
@@ -1583,6 +2781,7 @@
 
     document.getElementById("socialForm").onsubmit = (e) => {
       e.preventDefault();
+      if (!requireAuthenticatedAdmin()) return;
       const id = document.getElementById("editSocialId").value;
       const name = document.getElementById("socialNameInput").value.trim();
       const url = document.getElementById("socialUrlInput").value.trim();
@@ -1624,11 +2823,13 @@
     };
 
     function toggleSocialActive(id) {
+      if (!requireAuthenticatedAdmin()) return;
       saveSocialChannels(getSocialChannels().map((s) => (s.id === id ? { ...s, active: s.active === false } : s)));
       loadAdminDashboard();
     }
 
     function deleteSocial(id) {
+      if (!requireAuthenticatedAdmin()) return;
       if (confirm("Delete channel?")) {
         saveSocialChannels(getSocialChannels().filter((x) => x.id !== id));
         loadAdminDashboard();
@@ -1637,43 +2838,66 @@
 
     // Article Modal
     const artModal = document.getElementById("articleModal");
-    document.getElementById("openAddArtModal").onclick = () => {
-      document.getElementById("artModalTitle").textContent = "Add Blog Post";
-      document.getElementById("editArtId").value = "";
-      document.getElementById("articleForm").reset();
-      artModal.classList.add("is-open");
-    };
     document.getElementById("closeArtModal").onclick = () => artModal.classList.remove("is-open");
 
     function openEditArt(id) {
+      if (!requireAuthenticatedAdmin()) return;
       const a = getArticles().find((x) => x.id === id);
       if (!a) return;
-      document.getElementById("artModalTitle").textContent = "Edit Blog Post";
+      document.getElementById("artModalTitle").textContent = "Edit Article";
       document.getElementById("editArtId").value = a.id;
       document.getElementById("artTitleEn").value = a.titleEn || "";
       document.getElementById("artReadTime").value = a.readTime || "4 min read";
       document.getElementById("artExcerptEn").value = a.excerptEn || "";
+      document.getElementById("artDescriptionEn").value =
+        a.descriptionEn || (Array.isArray(a.bodyEn) ? a.bodyEn.join("\n\n") : a.excerptEn || "");
       document.getElementById("artExistingImg").value = a.image || "";
+      document.getElementById("artImgUrlInput").value =
+        a.image && !String(a.image).startsWith("data:") ? a.image : "";
+      document.getElementById("artImgFile").value = "";
+      updateArticleCounters();
       artModal.classList.add("is-open");
     }
 
     document.getElementById("articleForm").onsubmit = (e) => {
       e.preventDefault();
+      if (!requireAuthenticatedAdmin()) return;
       const id = document.getElementById("editArtId").value;
+      const titleText = document.getElementById("artTitleEn").value.trim().slice(0, 100);
+      const summaryText = document.getElementById("artExcerptEn").value.trim().slice(0, 120);
+      const descriptionText = document.getElementById("artDescriptionEn").value.trim().slice(0, 3000);
+      const manualImg = document.getElementById("artImgUrlInput").value.trim();
+      const existingImg = document.getElementById("artExistingImg").value;
+
+      const bodyParagraphs = descriptionText
+        ? descriptionText
+            .split(/\n\s*\n|\n/)
+            .map((p) => p.trim())
+            .filter(Boolean)
+        : [summaryText];
+
       const data = {
         id: id ? parseInt(id, 10) : Date.now(),
-        titleEn: document.getElementById("artTitleEn").value,
-        readTime: document.getElementById("artReadTime").value,
-        excerptEn: document.getElementById("artExcerptEn").value,
-        image: document.getElementById("artExistingImg").value
+        titleEn: titleText,
+        readTime: document.getElementById("artReadTime").value.trim() || "4 min read",
+        excerptEn: summaryText,
+        descriptionEn: descriptionText,
+        bodyEn: bodyParagraphs.length > 0 ? bodyParagraphs : [summaryText],
+        image: manualImg || existingImg
       };
 
       const file = document.getElementById("artImgFile").files[0];
       const save = (img) => {
         data.image = img;
-        let articles = getArticles();
-        articles = id ? articles.map((x) => (x.id == id ? data : x)) : [...articles, data];
-        saveArticles(articles);
+        const currentArticles = getArticles();
+        const updatedArticles = id
+          ? currentArticles.map((x) => (String(x.id) === String(id) ? data : x))
+          : [...currentArticles, data];
+        const ok = saveArticles(updatedArticles);
+        if (!ok) {
+          alert("Could not save article image (browser storage quota reached). Use a local path like images/6.jpeg or a smaller image.");
+          return;
+        }
         artModal.classList.remove("is-open");
         loadAdminDashboard();
       };
@@ -1683,13 +2907,20 @@
         reader.onload = (evt) => save(evt.target.result);
         reader.readAsDataURL(file);
       } else {
-        save(data.image || "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=75");
+        const fallbackUrl = typeof FALLBACK_MEDIA_IMAGE !== "undefined" ? FALLBACK_MEDIA_IMAGE : "";
+        save(manualImg || existingImg || fallbackUrl);
       }
     };
 
     function deleteArt(id) {
-      if (confirm("Delete post?")) {
-        saveArticles(getArticles().filter((x) => x.id !== id));
+      if (!requireAuthenticatedAdmin()) return;
+      if (confirm("Delete article?")) {
+        const remaining = getArticles().filter((x) => String(x.id) !== String(id));
+        const ok = saveArticles(remaining);
+        if (!ok) {
+          alert("Failed to update articles list in storage.");
+          return;
+        }
         loadAdminDashboard();
       }
     }
