@@ -313,6 +313,16 @@
       justify-content: center;
       margin-bottom: 2rem;
     }
+    .storage-hint-box {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin-bottom: 1rem;
+    }
   </style>
 </head>
 <body>
@@ -497,7 +507,7 @@
 
         <div class="admin-card">
           <h2 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Data Backup &amp; Restore</h2>
-          <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Download a JSON backup of your settings, channels, contacts, articles, and projects, or restore from a saved file.</p>
+          <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Download a JSON backup of your settings, channels, contacts, videos, articles, and projects, or restore from a saved file.</p>
           <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn btn--primary btn--sm" id="backupDataBtn">Backup Data</button>
             <button type="button" class="btn btn--ghost btn--sm" id="restoreDataTriggerBtn">Restore Data</button>
@@ -570,9 +580,9 @@
         <div class="section__head" style="display:flex; justify-content:space-between; margin-bottom:1rem;">
           <div>
             <h2>Videos</h2>
-            <p class="muted" style="font-size: 0.88rem;">Upload an MP4 file or enter a video path/URL; timestamp is recorded automatically when saved.</p>
+            <p class="muted" style="font-size: 0.88rem;">Link MP4 files uploaded to your hosting storage (e.g. <code>videos/film.mp4</code>) or test locally via MP4 file upload.</p>
           </div>
-          <button type="button" class="btn btn--primary btn--sm" id="openAddVideoModal">+ Upload Video</button>
+          <button type="button" class="btn btn--primary btn--sm" id="openAddVideoModal">+ Add / Upload Video</button>
         </div>
 
         <div class="video-filter-bar" aria-label="Admin Videos Filter Controls">
@@ -610,7 +620,7 @@
             <thead>
               <tr>
                 <th>Preview</th>
-                <th>Title &amp; Notes</th>
+                <th>Title &amp; Source</th>
                 <th>Video Style</th>
                 <th>Business Domain</th>
                 <th>Timestamp</th>
@@ -872,10 +882,13 @@
     </div>
   </div>
 
-  <!-- Video Upload Modal -->
+  <!-- Video Upload / Link Modal -->
   <div class="modal-overlay" id="videoModal">
     <div class="modal-content">
-      <h3 id="videoModalTitle">Upload MP4 Video</h3>
+      <h3 id="videoModalTitle">Add / Upload MP4 Video</h3>
+      <div class="storage-hint-box">
+        <strong>For public visitors on your hosting (10 GB plan):</strong> upload the MP4 file into your hosting folder (e.g. <code>videos/campaign.mp4</code>) and enter that path or direct URL below. Choosing a local file stores it in this browser's IndexedDB only.
+      </div>
       <form id="videoForm">
         <input type="hidden" id="editVideoId">
         <input type="hidden" id="existingVideoUrl">
@@ -893,11 +906,11 @@
           <select id="videoDomainSelect" required></select>
         </div>
         <div class="modal-group">
-          <label for="videoPathUrlInput">Video Path or URL (e.g. videos/promo.mp4)</label>
-          <input type="text" id="videoPathUrlInput" placeholder="videos/promo.mp4">
+          <label for="videoPathUrlInput">Hosted Video Path or Direct URL (Recommended for Visitors)</label>
+          <input type="text" id="videoPathUrlInput" placeholder="videos/promo.mp4 or https://yourdomain.com/videos/promo.mp4">
         </div>
         <div class="modal-group">
-          <label for="videoMp4File">Or Choose MP4 File</label>
+          <label for="videoMp4File">Or Upload Local MP4 File (Browser Storage Only)</label>
           <input type="file" id="videoMp4File" accept="video/mp4">
         </div>
         <div class="modal-group">
@@ -1632,7 +1645,7 @@
       // Videos buttons & filters
       document.getElementById("openAddVideoModal").addEventListener("click", () => {
         if (!requireAuthenticatedAdmin()) return;
-        document.getElementById("videoModalTitle").textContent = "Upload MP4 Video";
+        document.getElementById("videoModalTitle").textContent = "Add / Upload MP4 Video";
         document.getElementById("editVideoId").value = "";
         document.getElementById("existingVideoUrl").value = "";
         document.getElementById("existingVideoTimestamp").value = "";
@@ -2310,10 +2323,19 @@
           const styleVal = v.videoStyle || v.type || "";
           const vStyle = getCategoryBadgeStyle(styleVal, videoStyles, 5);
           const dStyle = getCategoryBadgeStyle(v.businessDomain, domains, 0);
+          const isLocalBlob = String(v.videoUrl || "").startsWith("idb://");
+          const sourceTag = isLocalBlob
+            ? `<span class="badge-status status-under-progress" style="font-size:0.7rem;">Browser Local</span>`
+            : `<span class="badge-status status-ended" style="font-size:0.7rem;">Hosted / URL</span> <small class="muted">${escapeHtml(v.videoUrl)}</small>`;
+
           return `
           <tr>
-            <td><video data-video-src="${escapeHtml(v.videoUrl)}" style="width:120px; height:68px; object-fit:cover; border-radius:6px; background:#0F172A;" muted preload="none"></video></td>
-            <td><strong>${escapeHtml(v.title)}</strong>${v.description ? `<br><small class="muted">${escapeHtml(v.description)}</small>` : ""}</td>
+            <td><video data-video-src="${escapeHtml(v.videoUrl)}" style="width:120px; height:68px; object-fit:cover; border-radius:6px; background:#0F172A;" muted preload="metadata"></video></td>
+            <td>
+              <strong>${escapeHtml(v.title)}</strong>
+              <div style="margin-top:0.25rem;">${sourceTag}</div>
+              ${v.description ? `<small class="muted" style="display:block; margin-top:0.2rem;">${escapeHtml(v.description)}</small>` : ""}
+            </td>
             <td><span class="badge-category" style="${vStyle}">${escapeHtml(styleVal)}</span></td>
             <td>${v.businessDomain ? `<span class="badge-category" style="${dStyle}">${escapeHtml(v.businessDomain)}</span>` : "-"}</td>
             <td><small>${formatTimestampLabel(v.timestamp || v.date)}</small></td>
@@ -2653,7 +2675,7 @@
       }
     }
 
-    // Video Modal (IndexedDB + Path/URL support)
+    // Video Modal (Hosted Path/URL + IndexedDB Local Upload)
     const videoModal = document.getElementById("videoModal");
     document.getElementById("closeVideoModal").onclick = () => videoModal.classList.remove("is-open");
 
@@ -2685,13 +2707,17 @@
       const videoStyle = document.getElementById("videoTypeSelect").value;
       const businessDomain = document.getElementById("videoDomainSelect").value;
       const description = document.getElementById("videoDescInput").value.trim();
-      const manualPathUrl = document.getElementById("videoPathUrlInput").value.trim();
+      const rawPathUrl = document.getElementById("videoPathUrlInput").value.trim();
+      const normalizedPathUrl =
+        typeof normalizeVideoResourcePath === "function"
+          ? normalizeVideoResourcePath(rawPathUrl)
+          : rawPathUrl;
       const existingUrl = document.getElementById("existingVideoUrl").value;
       const existingTs = document.getElementById("existingVideoTimestamp").value;
       const mp4File = document.getElementById("videoMp4File").files[0];
 
       const videoId = id ? parseInt(id, 10) : Date.now();
-      let finalUrl = manualPathUrl || existingUrl;
+      let finalUrl = normalizedPathUrl || existingUrl;
 
       if (mp4File) {
         try {
@@ -2705,12 +2731,17 @@
           alert("Could not store video file in browser IndexedDB.");
           return;
         }
-      } else if (manualPathUrl && existingUrl && existingUrl.startsWith("idb://") && typeof deleteVideoBlobFromIDB === "function") {
+      } else if (
+        normalizedPathUrl &&
+        existingUrl &&
+        existingUrl.startsWith("idb://") &&
+        typeof deleteVideoBlobFromIDB === "function"
+      ) {
         await deleteVideoBlobFromIDB(existingUrl);
       }
 
       if (!finalUrl) {
-        alert("Please provide a video path/URL or choose an MP4 file.");
+        alert("Please enter a hosted video path/URL or choose a local MP4 file.");
         return;
       }
 

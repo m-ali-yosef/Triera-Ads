@@ -42,19 +42,42 @@
     });
   }
 
+  function attachVideoPlaybackFallback(vidEl, rawSrc) {
+    if (!vidEl || vidEl.dataset.videoFallbackBound) return;
+    vidEl.dataset.videoFallbackBound = "true";
+    vidEl.addEventListener("error", () => {
+      const parent = vidEl.parentElement;
+      if (!parent || parent.querySelector(".video-playback-error")) return;
+      const notice = document.createElement("div");
+      notice.className = "video-playback-error";
+      notice.style.cssText =
+        "padding:0.75rem 1rem; background:#FEF2F2; color:#991B1B; font-size:0.82rem; font-weight:700; border-bottom:1px solid #FECACA;";
+      notice.textContent = `Video unavailable (${rawSrc || "missing file"}). Verify the MP4 file path on your host.`;
+      vidEl.insertAdjacentElement("afterend", notice);
+    });
+  }
+
   async function hydrateIDBVideoElements(rootEl) {
-    if (!rootEl || typeof getVideoBlobUrlFromIDB !== "function") return;
+    if (!rootEl) return;
     const videoEls = rootEl.querySelectorAll("video[data-video-src]");
     for (const vid of videoEls) {
       const rawSrc = vid.getAttribute("data-video-src") || "";
       if (!rawSrc) continue;
-      if (rawSrc.startsWith("idb://")) {
+      attachVideoPlaybackFallback(vid, rawSrc);
+
+      if (rawSrc.startsWith("idb://") && typeof getVideoBlobUrlFromIDB === "function") {
         const objectUrl = await getVideoBlobUrlFromIDB(rawSrc);
         if (objectUrl) {
           vid.src = objectUrl;
         }
-      } else if (vid.getAttribute("src") !== rawSrc) {
-        vid.src = rawSrc;
+      } else {
+        const resolvedSrc =
+          typeof normalizeVideoResourcePath === "function"
+            ? normalizeVideoResourcePath(rawSrc)
+            : rawSrc;
+        if (vid.getAttribute("src") !== resolvedSrc) {
+          vid.src = resolvedSrc;
+        }
       }
     }
   }
@@ -700,7 +723,7 @@
           const styleLabel = v.videoStyle || v.type || "";
           return `
           <article class="video-card">
-            <video class="video-card__player" data-video-src="${v.videoUrl}" controls preload="none" playsinline></video>
+            <video class="video-card__player" data-video-src="${v.videoUrl}" controls preload="metadata" playsinline></video>
             <div class="video-card__body">
               <div class="video-card__meta" style="flex-wrap:wrap;">
                 <span class="badge" style="margin-bottom:0;">${styleLabel}</span>

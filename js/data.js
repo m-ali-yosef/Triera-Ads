@@ -14,6 +14,7 @@ const STORAGE_KEYS = {
 const DEFAULT_ADMIN_PASSWORD = "trieraads2026";
 const VIDEO_IDB_NAME = "triera_media_db_v1";
 const VIDEO_IDB_STORE = "video_blobs";
+const DEFAULT_HOSTED_VIDEOS_DIR = "videos/";
 
 const FALLBACK_MEDIA_IMAGE =
   "data:image/svg+xml;utf8," +
@@ -231,6 +232,24 @@ const DISTINCT_CATEGORY_PALETTES = [
   { bg: "#CCFBF1", color: "#115E59", border: "#5EEAD4" }
 ];
 
+// Normalize hosted video paths & URLs (slashes, leading ./ or /, and bare filenames under videos/)
+function normalizeVideoResourcePath(rawInput) {
+  let clean = String(rawInput || "").trim();
+  if (!clean) return "";
+  if (clean.startsWith("idb://") || clean.startsWith("data:") || clean.startsWith("blob:")) {
+    return clean;
+  }
+  clean = clean.replace(/\\/g, "/");
+  if (/^https?:\/\//i.test(clean)) {
+    return clean;
+  }
+  clean = clean.replace(/^\.\/+/, "").replace(/^\/+/, "");
+  if (!clean.includes("/") && /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(clean)) {
+    clean = `${DEFAULT_HOSTED_VIDEOS_DIR}${clean}`;
+  }
+  return clean;
+}
+
 // IndexedDB helper for large MP4 blobs so localStorage never fills up
 function openVideoMediaDB() {
   return new Promise((resolve, reject) => {
@@ -268,7 +287,7 @@ async function saveVideoBlobToIDB(blobKey, fileOrBlob) {
 
 async function getVideoBlobUrlFromIDB(videoUrl) {
   const raw = String(videoUrl || "");
-  if (!raw.startsWith("idb://")) return raw;
+  if (!raw.startsWith("idb://")) return normalizeVideoResourcePath(raw);
   const blobKey = raw.slice("idb://".length);
   const db = await openVideoMediaDB();
   return new Promise((resolve) => {
@@ -557,7 +576,8 @@ function getVideos() {
           ...v,
           type: styleVal,
           videoStyle: styleVal,
-          businessDomain: String(v && v.businessDomain ? v.businessDomain : "").trim()
+          businessDomain: String(v && v.businessDomain ? v.businessDomain : "").trim(),
+          videoUrl: normalizeVideoResourcePath(v && v.videoUrl ? v.videoUrl : "")
         };
       })
     : [];
@@ -570,7 +590,8 @@ function saveVideos(list) {
       ...v,
       type: styleVal,
       videoStyle: styleVal,
-      businessDomain: String(v && v.businessDomain ? v.businessDomain : "").trim()
+      businessDomain: String(v && v.businessDomain ? v.businessDomain : "").trim(),
+      videoUrl: normalizeVideoResourcePath(v && v.videoUrl ? v.videoUrl : "")
     };
   });
   return writeStorage(STORAGE_KEYS.VIDEOS, normalized);
