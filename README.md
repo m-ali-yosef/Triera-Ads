@@ -14,7 +14,6 @@ Static site (HTML, CSS, vanilla JS) with a browser-side admin portal. No build s
 | `js/main.js` | Public UI, video hydration/cleanup, lazy section controller, Start Project drawer |
 | `css/style.css` | Shared styles |
 
-`blog.html` is a legacy page that is not linked from the navigation; it was left untouched.
 
 ## Accessing the admin portal
 
