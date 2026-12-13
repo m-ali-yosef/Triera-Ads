@@ -232,22 +232,70 @@ const DISTINCT_CATEGORY_PALETTES = [
   { bg: "#CCFBF1", color: "#115E59", border: "#5EEAD4" }
 ];
 
-// Normalize hosted video paths & URLs (slashes, leading ./ or /, and bare filenames under videos/)
+const MAX_LOCAL_VIDEO_BYTES = 200 * 1024 * 1024; // local (IndexedDB) previews only
+const VIDEO_FILE_EXT_RE = /\.(mp4|webm|mov|m4v|ogv)(\?.*)?(#.*)?$/i;
+
+// Escape text for safe insertion into HTML text or double-quoted attributes
+function escapeHtmlText(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Allow only http(s), mailto, tel, relative links. Blocks javascript:/data:/vbscript: etc.
+function safeExternalUrl(rawUrl) {
+  const url = String(rawUrl == null ? "" : rawUrl).trim();
+  if (!url) return "";
+  const scheme = url.match(/^([a-z][a-z0-9+.-]*):/i);
+  if (scheme) {
+    return /^(https?|mailto|tel)$/i.test(scheme[1]) ? url : "";
+  }
+  return url;
+}
+
+// Normalize hosted video paths & URLs (slashes, leading ./ or /, bare filenames under videos/).
+// Unsafe schemes (javascript:, vbscript:, non-video data:) are rejected and return "".
 function normalizeVideoResourcePath(rawInput) {
   let clean = String(rawInput || "").trim();
   if (!clean) return "";
-  if (clean.startsWith("idb://") || clean.startsWith("data:") || clean.startsWith("blob:")) {
+  if (clean.startsWith("idb://") || clean.startsWith("blob:")) {
     return clean;
+  }
+  if (/^data:video\//i.test(clean)) {
+    return clean;
+  }
+  if (/^(javascript|vbscript|data|file):/i.test(clean)) {
+    return "";
   }
   clean = clean.replace(/\\/g, "/");
   if (/^https?:\/\//i.test(clean)) {
-    return clean;
+    return clean; // direct URLs are kept exactly as entered (CDN signatures/queries stay intact)
   }
-  clean = clean.replace(/^\.\/+/, "").replace(/^\/+/, "");
-  if (!clean.includes("/") && /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(clean)) {
+  if (clean.startsWith("//")) {
+    return `https:${clean}`;
+  }
+  clean = clean.replace(/^(\.{1,2}\/+)+/, "").replace(/^\/+/, "").replace(/\/{2,}/g, "/");
+  if (!clean.includes("/") && VIDEO_FILE_EXT_RE.test(clean)) {
     clean = `${DEFAULT_HOSTED_VIDEOS_DIR}${clean}`;
   }
   return clean;
+}
+
+// Returns an error message (string) when a local file is unsuitable, otherwise "".
+function validateLocalVideoFile(file) {
+  if (!file) return "No file selected.";
+  const nameOk = /\.(mp4|m4v|webm|mov)$/i.test(file.name || "");
+  if (!(String(file.type || "").startsWith("video/") || nameOk)) {
+    return "Please choose a video file (MP4 recommended).";
+  }
+  if (file.size > MAX_LOCAL_VIDEO_BYTES) {
+    const mb = Math.round(MAX_LOCAL_VIDEO_BYTES / (1024 * 1024));
+    return `This file is ${(file.size / (1024 * 1024)).toFixed(0)} MB. Local browser previews are limited to ${mb} MB — upload larger files to your hosting storage (e.g. videos/film.mp4) and link the path instead.`;
+  }
+  return "";
 }
 
 // IndexedDB helper for large MP4 blobs so localStorage never fills up
@@ -270,42 +318,76 @@ function openVideoMediaDB() {
 }
 
 async function saveVideoBlobToIDB(blobKey, fileOrBlob) {
+  const sizeError = validateLocalVideoFile(fileOrBlob);
+  if (sizeError) throw new Error(sizeError);
+
+  // Best-effort quota check (not all browsers expose it)
+  try {
+    if (navigator.storage && typeof navigator.storage.estimate === "function") {
+      const { quota, usage } = await navigator.storage.estimate();
+      if (quota && usage != null && quota - usage < fileOrBlob.size * 1.1) {
+        throw new Error("Not enough free browser storage for this file. Link a hosted path instead.");
+      }
+    }
+  } catch (quotaErr) {
+    if (quotaErr && /free browser storage/.test(quotaErr.message)) throw quotaErr;
+  }
+
   const db = await openVideoMediaDB();
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      db.close();
+      fn(value);
+    };
     const tx = db.transaction(VIDEO_IDB_STORE, "readwrite");
     tx.objectStore(VIDEO_IDB_STORE).put(fileOrBlob, String(blobKey));
-    tx.oncomplete = () => {
-      db.close();
-      resolve(`idb://${blobKey}`);
-    };
-    tx.onerror = () => {
-      db.close();
-      reject(tx.error || new Error("Failed to save video blob"));
-    };
+    tx.oncomplete = () => finish(resolve, `idb://${blobKey}`);
+    tx.onerror = () => finish(reject, tx.error || new Error("Failed to save video blob"));
+    tx.onabort = () => finish(reject, tx.error || new Error("Video save aborted (storage may be full)"));
   });
 }
 
+// Resolves to an object URL for idb:// sources ("" when missing/unavailable), or the normalized path otherwise.
+// Callers own the returned object URL and must release it with releaseVideoObjectUrl().
 async function getVideoBlobUrlFromIDB(videoUrl) {
   const raw = String(videoUrl || "");
   if (!raw.startsWith("idb://")) return normalizeVideoResourcePath(raw);
   const blobKey = raw.slice("idb://".length);
-  const db = await openVideoMediaDB();
+  let db;
+  try {
+    db = await openVideoMediaDB();
+  } catch (e) {
+    return "";
+  }
   return new Promise((resolve) => {
-    const tx = db.transaction(VIDEO_IDB_STORE, "readonly");
-    const req = tx.objectStore(VIDEO_IDB_STORE).get(blobKey);
-    req.onsuccess = () => {
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
       db.close();
-      if (req.result instanceof Blob) {
-        resolve(URL.createObjectURL(req.result));
-      } else {
-        resolve("");
-      }
+      resolve(value);
     };
-    req.onerror = () => {
-      db.close();
-      resolve("");
-    };
+    try {
+      const tx = db.transaction(VIDEO_IDB_STORE, "readonly");
+      const req = tx.objectStore(VIDEO_IDB_STORE).get(blobKey);
+      req.onsuccess = () => finish(req.result instanceof Blob ? URL.createObjectURL(req.result) : "");
+      req.onerror = () => finish("");
+      tx.onabort = () => finish("");
+    } catch (e) {
+      finish("");
+    }
   });
+}
+
+function releaseVideoObjectUrl(objectUrl) {
+  if (objectUrl && String(objectUrl).startsWith("blob:")) {
+    try {
+      URL.revokeObjectURL(objectUrl);
+    } catch (e) {}
+  }
 }
 
 async function deleteVideoBlobFromIDB(videoUrl) {
@@ -317,14 +399,13 @@ async function deleteVideoBlobFromIDB(videoUrl) {
     await new Promise((resolve) => {
       const tx = db.transaction(VIDEO_IDB_STORE, "readwrite");
       tx.objectStore(VIDEO_IDB_STORE).delete(blobKey);
-      tx.oncomplete = () => {
+      const done = () => {
         db.close();
         resolve();
       };
-      tx.onerror = () => {
-        db.close();
-        resolve();
-      };
+      tx.oncomplete = done;
+      tx.onerror = done;
+      tx.onabort = done;
     });
   } catch (e) {}
 }
@@ -499,7 +580,7 @@ function saveArticles(list) {
 function getInquiries() {
   const list = readStorage(STORAGE_KEYS.INQUIRIES, []);
   if (!Array.isArray(list)) return [];
-  return list.map((item) => {
+  return list.filter((item) => item && typeof item === "object").map((item) => {
     const styleVal = String(item.videoStyle || item.productionType || "").trim();
     return {
       ...item,
@@ -511,7 +592,7 @@ function getInquiries() {
 }
 
 function saveInquiries(list) {
-  const normalized = (Array.isArray(list) ? list : []).map((item) => {
+  const normalized = (Array.isArray(list) ? list : []).filter((item) => item && typeof item === "object").map((item) => {
     const styleVal = String(item.videoStyle || item.productionType || "").trim();
     return {
       ...item,
@@ -570,7 +651,7 @@ function saveBusinessDomains(list) {
 function getVideos() {
   const list = readStorage(STORAGE_KEYS.VIDEOS, DEFAULT_VIDEOS);
   return Array.isArray(list)
-    ? list.map((v) => {
+    ? list.filter((v) => v && typeof v === "object").map((v) => {
         const styleVal = String(v && (v.videoStyle || v.type) ? (v.videoStyle || v.type) : "").trim();
         return {
           ...v,
@@ -584,7 +665,7 @@ function getVideos() {
 }
 
 function saveVideos(list) {
-  const normalized = (Array.isArray(list) ? list : []).map((v) => {
+  const normalized = (Array.isArray(list) ? list : []).filter((v) => v && typeof v === "object").map((v) => {
     const styleVal = String(v && (v.videoStyle || v.type) ? (v.videoStyle || v.type) : "").trim();
     return {
       ...v,
@@ -613,19 +694,38 @@ function exportFullBackupSnapshot() {
   };
 }
 
+// Returns true only when the snapshot is recognizable AND every present section was written.
+// Local (idb://) videos live only in this browser, so they are never in a backup and are kept on restore.
 function restoreFullBackupSnapshot(snapshot) {
-  if (!snapshot || typeof snapshot !== "object" || !snapshot.data) {
+  if (!snapshot || typeof snapshot !== "object" || !snapshot.data || typeof snapshot.data !== "object") {
     return false;
   }
   const d = snapshot.data;
-  if (Array.isArray(d.articles)) saveArticles(d.articles);
-  if (Array.isArray(d.inquiries)) saveInquiries(d.inquiries);
-  if (Array.isArray(d.socials)) saveSocialChannels(d.socials);
-  if (Array.isArray(d.contacts)) saveContacts(d.contacts);
-  if (Array.isArray(d.videoStyles)) saveVideoStyles(d.videoStyles);
-  if (Array.isArray(d.businessDomains)) saveBusinessDomains(d.businessDomains);
-  if (Array.isArray(d.videos)) saveVideos(d.videos);
-  return true;
+  const sections = [
+    "articles", "inquiries", "socials", "contacts", "videoStyles", "businessDomains", "videos"
+  ];
+  if (!sections.some((k) => Array.isArray(d[k]))) return false;
+
+  let allOk = true;
+  const run = (key, saver, transform) => {
+    if (!Array.isArray(d[key])) return;
+    const value = transform ? transform(d[key]) : d[key];
+    if (!saver(value)) allOk = false;
+  };
+  const textList = (arr) => arr.map((x) => String(x == null ? "" : x).trim()).filter(Boolean);
+
+  run("articles", saveArticles);
+  run("inquiries", saveInquiries);
+  run("socials", saveSocialChannels);
+  run("contacts", saveContacts);
+  run("videoStyles", saveVideoStyles, textList);
+  run("businessDomains", saveBusinessDomains, textList);
+  run("videos", saveVideos, (incoming) => {
+    const localOnly = getVideos().filter((v) => String(v.videoUrl || "").startsWith("idb://"));
+    const incomingIds = new Set(incoming.map((v) => String(v && v.id)));
+    return [...incoming, ...localOnly.filter((v) => !incomingIds.has(String(v.id)))];
+  });
+  return allOk;
 }
 
 function getCountryByName(name) {
@@ -640,8 +740,9 @@ function renderSocialIconHTML(channel) {
   if (channel.iconType === "preset" && SOCIAL_ICON_PRESETS[channel.iconValue]) {
     return SOCIAL_ICON_PRESETS[channel.iconValue];
   }
-  if (channel.iconValue) {
-    return `<img src="${channel.iconValue}" alt="${channel.name}">`;
+  const iconSrc = String(channel.iconValue || "").trim();
+  if (iconSrc && !/^(javascript|vbscript):/i.test(iconSrc)) {
+    return `<img src="${escapeHtmlText(iconSrc)}" alt="${escapeHtmlText(channel.name)}">`;
   }
   return SOCIAL_ICON_PRESETS.globe;
 }

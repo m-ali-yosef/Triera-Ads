@@ -4,12 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Portal — Triera Ads</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Private administration portal for Triera Ads.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <style>
+    td .video-playback-error { max-width: 150px; font-size: 0.7rem !important; padding: 0.3rem 0.45rem !important; }
     .login-gate {
       min-height: calc(100vh - 11rem);
       display: flex;
@@ -899,11 +903,16 @@
         </div>
         <div class="modal-group">
           <label for="videoPathUrlInput">Hosted Video Path or Direct URL (Recommended for Visitors)</label>
-          <input type="text" id="videoPathUrlInput" placeholder="videos/promo.mp4 or https://yourdomain.com/videos/promo.mp4">
+          <input type="text" id="videoPathUrlInput" placeholder="videos/promo.mp4 or https://yourdomain.com/videos/promo.mp4" autocomplete="off" spellcheck="false">
+          <div style="display:flex; gap:0.6rem; align-items:center; margin-top:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn--ghost btn--sm" id="checkVideoLinkBtn">Check Link</button>
+            <small id="videoLinkStatus" class="muted" role="status" aria-live="polite"></small>
+          </div>
         </div>
         <div class="modal-group">
-          <label for="videoMp4File">Or Upload Local MP4 File (Browser Storage Only)</label>
-          <input type="file" id="videoMp4File" accept="video/mp4">
+          <label for="videoMp4File">Or Choose Local MP4 File (Browser Preview Only, max 200 MB)</label>
+          <input type="file" id="videoMp4File" accept="video/mp4,video/webm,video/quicktime">
+          <small class="muted">Local files are stored in this browser's IndexedDB. Visitors on other devices cannot see them — host the MP4 and use the path above for the live site.</small>
         </div>
         <div class="modal-group">
           <label for="videoDescInput">Short Note (Optional)</label>
@@ -911,7 +920,7 @@
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn--ghost btn--sm" id="closeVideoModal">Cancel</button>
-          <button type="submit" class="btn btn--primary btn--sm">Save Video</button>
+          <button type="submit" class="btn btn--primary btn--sm" id="saveVideoBtn">Save Video</button>
         </div>
       </form>
     </div>
@@ -1196,23 +1205,32 @@
         .join("");
     }
 
+    // Active Setup list for new items; when editing, a category that was later removed from Setup
+    // is kept as an extra option so saving does not silently re-label the record.
+    function buildCategoryOptionsHTML(activeList, selectedValue, emptyLabel) {
+      const list = Array.isArray(activeList) ? activeList.slice() : [];
+      const selected = String(selectedValue || "").trim();
+      const hasSelected = list.some((x) => x === selected);
+      const parts = list.map(
+        (x) => `<option value="${escapeHtml(x)}" ${x === selected ? "selected" : ""}>${escapeHtml(x)}</option>`
+      );
+      if (selected && !hasSelected) {
+        parts.unshift(`<option value="${escapeHtml(selected)}" selected>${escapeHtml(selected)} (removed from Setup)</option>`);
+      }
+      return parts.length ? parts.join("") : `<option value="">${escapeHtml(emptyLabel)}</option>`;
+    }
+
     function populateProjectFormDropdowns(selectedDomain = "", selectedStyle = "", selectedCountry = "Egypt") {
       const domainSel = document.getElementById("projDomainSelect");
       const styleSel = document.getElementById("projStyleSelect");
       const countrySel = document.getElementById("projCountrySelect");
 
       if (domainSel) {
-        const domains = getBusinessDomains();
-        domainSel.innerHTML = domains.length
-          ? domains.map((d) => `<option value="${escapeHtml(d)}" ${d === selectedDomain ? "selected" : ""}>${escapeHtml(d)}</option>`).join("")
-          : `<option value="">Select Business Domain</option>`;
+        domainSel.innerHTML = buildCategoryOptionsHTML(getBusinessDomains(), selectedDomain, "Select Business Domain");
       }
 
       if (styleSel) {
-        const styles = getVideoStyles();
-        styleSel.innerHTML = styles.length
-          ? styles.map((s) => `<option value="${escapeHtml(s)}" ${s === selectedStyle ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")
-          : `<option value="">Select Video Style</option>`;
+        styleSel.innerHTML = buildCategoryOptionsHTML(getVideoStyles(), selectedStyle, "Select Video Style");
       }
 
       if (countrySel && typeof MIDDLE_EAST_GULF_COUNTRIES !== "undefined") {
@@ -1458,7 +1476,7 @@
               ${
                 bodyRows.length > 0
                   ? bodyRows
-                      .map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+                      .map((r) => `<tr>${r.map((cell) => `<td style="mso-number-format:'\\@';">${escapeHtml(cell).replace(/\r?\n/g, '<br style="mso-data-placement:same-cell;">')}</td>`).join("")}</tr>`)
                       .join("")
                   : `<tr><td colspan="${headers.length}">No projects to export.</td></tr>`
               }
@@ -1594,20 +1612,29 @@
         if (!requireAuthenticatedAdmin()) return;
         const file = restoreInput.files[0];
         if (!file) return;
+        if (file.size > 25 * 1024 * 1024) {
+          alert("This file is too large to be a Triera Ads backup (max 25 MB).");
+          return;
+        }
+        if (!confirm("Restoring replaces the current Setup, Articles, Projects, Reach and hosted Videos with the backup contents. Continue?")) return;
         const reader = new FileReader();
         reader.onload = (evt) => {
+          let parsed;
           try {
-            const parsed = JSON.parse(String(evt.target.result || "{}"));
-            if (!restoreFullBackupSnapshot(parsed)) {
-              alert("Invalid backup JSON file.");
-              return;
-            }
-            alert("Backup data restored successfully.");
-            loadAdminDashboard();
+            parsed = JSON.parse(String(evt.target.result || "{}"));
           } catch (err) {
             alert("Could not parse backup file.");
+            return;
           }
+          if (!restoreFullBackupSnapshot(parsed)) {
+            alert("The backup was not fully restored (invalid file or browser storage is full). Some sections may be unchanged.");
+            loadAdminDashboard();
+            return;
+          }
+          alert("Backup data restored successfully.");
+          loadAdminDashboard();
         };
+        reader.onerror = () => alert("Could not read the backup file.");
         reader.readAsText(file);
       });
 
@@ -1642,8 +1669,9 @@
         document.getElementById("existingVideoUrl").value = "";
         document.getElementById("existingVideoTimestamp").value = "";
         document.getElementById("videoForm").reset();
-        populateVideoTypeDropdown();
-        populateVideoDomainDropdown();
+        populateVideoTypeDropdown("");
+        populateVideoDomainDropdown("");
+        setVideoLinkStatus("", "");
         document.getElementById("videoModal").classList.add("is-open");
       });
 
@@ -1911,7 +1939,10 @@
                 }
               : b
           );
-          saveInquiries(updated);
+          if (!saveInquiries(updated)) {
+            alert("Could not save the project (browser storage is full).");
+            return;
+          }
         } else {
           const nowTs = Date.now();
           const newProject = {
@@ -1932,7 +1963,10 @@
             submittedDate: new Date(nowTs).toISOString().slice(0, 10),
             submittedTimestamp: nowTs
           };
-          saveInquiries([newProject, ...list]);
+          if (!saveInquiries([newProject, ...list])) {
+            alert("Could not save the project (browser storage is full).");
+            return;
+          }
         }
 
         adminProjectModal.classList.remove("is-open");
@@ -2303,6 +2337,9 @@
         });
 
       const tbody = document.getElementById("videosTableBody");
+      if (typeof window.releaseVideoElements === "function") {
+        window.releaseVideoElements(tbody); // pause + revoke blob URLs before the rows are rebuilt
+      }
       if (videos.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No videos match the selected filter.</td></tr>`;
         renderLazyFooterButton("adminVideosLazyFooter", 0, 0, () => {});
@@ -2392,17 +2429,25 @@
     function populateVideoTypeDropdown(selectedVal) {
       const select = document.getElementById("videoTypeSelect");
       if (!select) return;
-      const styles = getVideoStyles();
-      select.innerHTML = styles.map((t) => `<option value="${escapeHtml(t)}" ${t === selectedVal ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
+      // Keep the user's in-progress choice when the dashboard refreshes behind an open modal
+      const keep = selectedVal === undefined ? select.value : selectedVal;
+      select.innerHTML = buildCategoryOptionsHTML(getVideoStyles(), selectedVal === undefined ? "" : keep, "Add a Video Style in Setup first");
+      if (selectedVal === undefined && keep && Array.from(select.options).some((o) => o.value === keep)) {
+        select.value = keep;
+      }
     }
 
     function populateVideoDomainDropdown(selectedVal) {
       const select = document.getElementById("videoDomainSelect");
       if (!select) return;
+      const keep = selectedVal === undefined ? select.value : selectedVal;
       const domains = getBusinessDomains();
-      select.innerHTML = domains.length
-        ? domains.map((d) => `<option value="${escapeHtml(d)}" ${d === selectedVal ? "selected" : ""}>${escapeHtml(d)}</option>`).join("")
+      select.innerHTML = domains.length || (selectedVal && String(selectedVal).trim())
+        ? buildCategoryOptionsHTML(domains, selectedVal === undefined ? "" : keep, "")
         : `<option value="General Business">General Business</option>`;
+      if (selectedVal === undefined && keep && Array.from(select.options).some((o) => o.value === keep)) {
+        select.value = keep;
+      }
     }
 
     function removeVideoType(typeName) {
@@ -2483,7 +2528,7 @@
           return `
           <span class="type-pill" style="${chipStyle}">
             <span>${escapeHtml(d)}</span>
-            <button type="button" onclick="removeBusinessDomain('${d.replace(/'/g, "\\'")}')" title="Remove">×</button>
+            <button type="button" data-name="${escapeHtml(d)}" onclick="removeBusinessDomain(this.dataset.name)" title="Remove" aria-label="Remove ${escapeHtml(d)}">×</button>
           </span>`;
         })
         .join("");
@@ -2494,7 +2539,7 @@
           return `
           <span class="type-pill" style="${chipStyle}">
             <span>${escapeHtml(t)}</span>
-            <button type="button" onclick="removeVideoType('${t.replace(/'/g, "\\'")}')" title="Remove">×</button>
+            <button type="button" data-name="${escapeHtml(t)}" onclick="removeVideoType(this.dataset.name)" title="Remove" aria-label="Remove ${escapeHtml(t)}">×</button>
           </span>`;
         })
         .join("");
@@ -2688,7 +2733,59 @@
       document.getElementById("videoMp4File").value = "";
       document.getElementById("existingVideoTimestamp").value = v.timestamp || Date.now();
       document.getElementById("videoDescInput").value = v.description || "";
+      setVideoLinkStatus(
+        String(v.videoUrl || "").startsWith("idb://")
+          ? "Currently a browser-local preview. Enter a hosted path to publish it for visitors."
+          : "",
+        ""
+      );
       videoModal.classList.add("is-open");
+    }
+
+    function setVideoLinkStatus(text, kind) {
+      const el = document.getElementById("videoLinkStatus");
+      if (!el) return;
+      el.textContent = text || "";
+      el.style.color = kind === "ok" ? "#065F46" : kind === "error" ? "#991B1B" : "";
+    }
+
+    // Loads only the metadata of the hosted file in a throw-away <video> to confirm path/URL + codec work
+    function checkHostedVideoLink() {
+      const raw = document.getElementById("videoPathUrlInput").value;
+      const normalized = normalizeVideoResourcePath(raw);
+      if (!String(raw).trim()) {
+        setVideoLinkStatus("Enter a hosted path or URL first.", "error");
+        return;
+      }
+      if (!normalized) {
+        setVideoLinkStatus("That value is not a valid video path or URL.", "error");
+        return;
+      }
+      if (normalized.startsWith("idb://") || normalized.startsWith("blob:")) {
+        setVideoLinkStatus("Browser-local sources cannot be checked here.", "error");
+        return;
+      }
+      setVideoLinkStatus("Checking…", "");
+      const probe = document.createElement("video");
+      probe.preload = "metadata";
+      probe.muted = true;
+      let finished = false;
+      const done = (msg, kind) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        probe.removeAttribute("src");
+        probe.load();
+        setVideoLinkStatus(msg, kind);
+      };
+      const timer = setTimeout(() => done("No response after 12 s. Check the path, the file size and the server.", "error"), 12000);
+      probe.addEventListener("loadedmetadata", () =>
+        done(`Playable (${Math.round(probe.duration || 0)} s). Saved as: ${normalized}`, "ok")
+      );
+      probe.addEventListener("error", () =>
+        done("Cannot load this file. Confirm it is uploaded to your hosting (case-sensitive path) and is an H.264/AAC MP4.", "error")
+      );
+      probe.src = normalized;
     }
 
     document.getElementById("videoForm").onsubmit = async (e) => {
@@ -2708,67 +2805,97 @@
       const existingTs = document.getElementById("existingVideoTimestamp").value;
       const mp4File = document.getElementById("videoMp4File").files[0];
 
-      const videoId = id ? parseInt(id, 10) : Date.now();
-      let finalUrl = normalizedPathUrl || existingUrl;
-
+      if (!title || !videoStyle || !businessDomain) {
+        alert("Please fill the title and choose a Video Style and Business Domain (add them in Setup if the lists are empty).");
+        return;
+      }
+      if (rawPathUrl && !normalizedPathUrl) {
+        alert("The hosted path/URL is not valid. Use something like videos/film.mp4 or https://yourdomain.com/videos/film.mp4.");
+        return;
+      }
+      if (normalizedPathUrl && !mp4File && !/^(https?:)?\/\//i.test(normalizedPathUrl) && !VIDEO_FILE_EXT_RE.test(normalizedPathUrl) && !normalizedPathUrl.startsWith("data:") ) {
+        if (!confirm("This path does not end in .mp4/.webm/.mov. Save it anyway?")) return;
+      }
       if (mp4File) {
-        try {
-          if (typeof saveVideoBlobToIDB === "function") {
-            finalUrl = await saveVideoBlobToIDB(`vid_${videoId}`, mp4File);
-          } else {
-            alert("Browser IndexedDB storage is unavailable.");
-            return;
-          }
-        } catch (err) {
-          alert("Could not store video file in browser IndexedDB.");
+        const fileError = validateLocalVideoFile(mp4File);
+        if (fileError) {
+          alert(fileError);
           return;
         }
-      } else if (
-        normalizedPathUrl &&
-        existingUrl &&
-        existingUrl.startsWith("idb://") &&
-        typeof deleteVideoBlobFromIDB === "function"
-      ) {
-        await deleteVideoBlobFromIDB(existingUrl);
       }
 
-      if (!finalUrl) {
-        alert("Please enter a hosted video path/URL or choose a local MP4 file.");
-        return;
-      }
+      const saveBtn = document.getElementById("saveVideoBtn");
+      if (saveBtn) saveBtn.disabled = true;
 
-      const ts = id && existingTs ? Number(existingTs) : Date.now();
-      const entry = {
-        id: videoId,
-        title,
-        type: videoStyle,
-        videoStyle,
-        businessDomain,
-        timestamp: ts,
-        date: new Date(ts).toISOString().slice(0, 10),
-        description,
-        videoUrl: finalUrl
-      };
+      const videoId = id ? parseInt(id, 10) : Date.now();
+      let finalUrl = normalizedPathUrl || existingUrl;
+      let newBlobCreated = false;
 
-      let list = getVideos();
-      list = id ? list.map((x) => (x.id == id ? entry : x)) : [entry, ...list];
-      const saved = saveVideos(list);
-      if (!saved) {
-        alert("Could not save video metadata in storage.");
-        return;
+      try {
+        if (mp4File) {
+          try {
+            finalUrl = await saveVideoBlobToIDB(`vid_${videoId}`, mp4File);
+            newBlobCreated = !(existingUrl === finalUrl);
+          } catch (err) {
+            alert(`Could not store the video in this browser: ${err && err.message ? err.message : "IndexedDB unavailable"}`);
+            return;
+          }
+        }
+
+        if (!finalUrl) {
+          alert("Please enter a hosted video path/URL or choose a local MP4 file.");
+          return;
+        }
+
+        const ts = id && existingTs ? Number(existingTs) : Date.now();
+        const entry = {
+          id: videoId,
+          title,
+          type: videoStyle,
+          videoStyle,
+          businessDomain,
+          timestamp: ts,
+          date: new Date(ts).toISOString().slice(0, 10),
+          description,
+          videoUrl: finalUrl
+        };
+
+        let list = getVideos();
+        list = id ? list.map((x) => (x.id == id ? entry : x)) : [entry, ...list];
+        const saved = saveVideos(list);
+        if (!saved) {
+          if (newBlobCreated) await deleteVideoBlobFromIDB(finalUrl); // do not orphan the blob
+          alert("Could not save video metadata (browser storage is full). Remove unused data or use Backup Data first.");
+          return;
+        }
+
+        // Only after a successful save: drop a local blob that has been replaced by a hosted path
+        if (existingUrl && existingUrl.startsWith("idb://") && existingUrl !== finalUrl) {
+          await deleteVideoBlobFromIDB(existingUrl);
+        }
+        videoModal.classList.remove("is-open");
+        loadAdminDashboard();
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
       }
-      videoModal.classList.remove("is-open");
-      loadAdminDashboard();
     };
+
+    document.getElementById("checkVideoLinkBtn").addEventListener("click", checkHostedVideoLink);
+    document.getElementById("videoPathUrlInput").addEventListener("input", () => setVideoLinkStatus("", ""));
 
     async function deleteVideo(id) {
       if (!requireAuthenticatedAdmin()) return;
       if (!confirm("Delete video?")) return;
       const target = getVideos().find((x) => x.id === id);
+      const remaining = getVideos().filter((x) => x.id !== id);
+      if (!saveVideos(remaining)) {
+        alert("Could not update the video list in browser storage.");
+        return;
+      }
+      // Remove the local blob only after the record is gone
       if (target && typeof deleteVideoBlobFromIDB === "function") {
         await deleteVideoBlobFromIDB(target.videoUrl);
       }
-      saveVideos(getVideos().filter((x) => x.id !== id));
       loadAdminDashboard();
     }
 
@@ -2813,10 +2940,15 @@
       const active = document.getElementById("socialActiveSelect").value === "true";
 
       const commitSocial = (iconType, iconValue) => {
+        const safeUrl = safeExternalUrl(url);
+        if (url && !safeUrl) {
+          alert("The channel link must start with https://, http://, mailto: or tel:.");
+          return;
+        }
         const item = {
           id: id ? parseInt(id, 10) : Date.now(),
           name,
-          url,
+          url: safeUrl,
           iconType,
           iconValue,
           order,
@@ -2824,7 +2956,10 @@
         };
         let list = getSocialChannels();
         list = id ? list.map((x) => (x.id == id ? item : x)) : [...list, item];
-        saveSocialChannels(list);
+        if (!saveSocialChannels(list)) {
+          alert("Could not save the channel (browser storage is full). Use a smaller icon or an icon URL.");
+          return;
+        }
         socialModal.classList.remove("is-open");
         loadAdminDashboard();
       };

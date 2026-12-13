@@ -42,45 +42,135 @@
     });
   }
 
+  function esc(value) {
+    return typeof escapeHtmlText === "function"
+      ? escapeHtmlText(value)
+      : String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function showVideoNotice(vidEl, message) {
+    const parent = vidEl.parentElement;
+    if (!parent) return;
+    let notice = vidEl.nextElementSibling;
+    if (!notice || !notice.classList.contains("video-playback-error")) {
+      notice = document.createElement("div");
+      notice.className = "video-playback-error";
+      notice.setAttribute("role", "alert");
+      notice.style.cssText =
+        "padding:0.75rem 1rem; background:#FEF2F2; color:#991B1B; font-size:0.82rem; font-weight:700; border-bottom:1px solid #FECACA;";
+      vidEl.insertAdjacentElement("afterend", notice);
+    }
+    notice.textContent = message;
+  }
+
+  function clearVideoNotice(vidEl) {
+    const next = vidEl.nextElementSibling;
+    if (next && next.classList.contains("video-playback-error")) next.remove();
+  }
+
   function attachVideoPlaybackFallback(vidEl, rawSrc) {
     if (!vidEl || vidEl.dataset.videoFallbackBound) return;
     vidEl.dataset.videoFallbackBound = "true";
     vidEl.addEventListener("error", () => {
-      const parent = vidEl.parentElement;
-      if (!parent || parent.querySelector(".video-playback-error")) return;
-      const notice = document.createElement("div");
-      notice.className = "video-playback-error";
-      notice.style.cssText =
-        "padding:0.75rem 1rem; background:#FEF2F2; color:#991B1B; font-size:0.82rem; font-weight:700; border-bottom:1px solid #FECACA;";
-      notice.textContent = `Video unavailable (${rawSrc || "missing file"}). Verify the MP4 file path on your host.`;
-      vidEl.insertAdjacentElement("afterend", notice);
+      // Ignore the error raised when we deliberately clear src during cleanup
+      if (!vidEl.getAttribute("src")) return;
+      showVideoNotice(
+        vidEl,
+        `Video unavailable (${rawSrc || "missing file"}). Check that the MP4 exists on your hosting and the path or URL is correct.`
+      );
+    });
+    vidEl.addEventListener("loadeddata", () => clearVideoNotice(vidEl));
+  }
+
+  // Pause and detach every <video> under rootEl and revoke its blob: object URL (prevents memory leaks)
+  function releaseVideoElements(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll("video").forEach((vid) => {
+      try {
+        vid.pause();
+      } catch (e) {}
+      const objectUrl = vid.__trieraObjectUrl;
+      vid.__trieraObjectUrl = "";
+      vid.__trieraHydrateToken = (vid.__trieraHydrateToken || 0) + 1;
+      if (vid.getAttribute("src")) {
+        vid.removeAttribute("src");
+        try {
+          vid.load();
+        } catch (e) {}
+      }
+      if (objectUrl && typeof releaseVideoObjectUrl === "function") releaseVideoObjectUrl(objectUrl);
     });
   }
 
-  async function hydrateIDBVideoElements(rootEl) {
-    if (!rootEl) return;
-    const videoEls = rootEl.querySelectorAll("video[data-video-src]");
-    for (const vid of videoEls) {
-      const rawSrc = vid.getAttribute("data-video-src") || "";
-      if (!rawSrc) continue;
-      attachVideoPlaybackFallback(vid, rawSrc);
+  async function hydrateOneVideo(vid) {
+    const rawSrc = vid.getAttribute("data-video-src") || "";
+    if (!rawSrc) {
+      showVideoNotice(vid, "Video unavailable (no source configured).");
+      return;
+    }
+    attachVideoPlaybackFallback(vid, rawSrc);
+    // Never force-mute: audio must be available to visitors
+    vid.muted = vid.hasAttribute("muted");
+    vid.setAttribute("playsinline", "");
 
-      if (rawSrc.startsWith("idb://") && typeof getVideoBlobUrlFromIDB === "function") {
-        const objectUrl = await getVideoBlobUrlFromIDB(rawSrc);
-        if (objectUrl) {
-          vid.src = objectUrl;
-        }
-      } else {
-        const resolvedSrc =
-          typeof normalizeVideoResourcePath === "function"
-            ? normalizeVideoResourcePath(rawSrc)
-            : rawSrc;
-        if (vid.getAttribute("src") !== resolvedSrc) {
-          vid.src = resolvedSrc;
-        }
+    // Already hydrated with this source (e.g. "Load More" appended siblings): leave it untouched
+    if (vid.__trieraHydratedSrc === rawSrc && vid.getAttribute("src")) return;
+    vid.__trieraHydratedSrc = rawSrc;
+
+    const token = (vid.__trieraHydrateToken = (vid.__trieraHydrateToken || 0) + 1);
+
+    if (rawSrc.startsWith("idb://") && typeof getVideoBlobUrlFromIDB === "function") {
+      const objectUrl = await getVideoBlobUrlFromIDB(rawSrc);
+      // Element removed or re-hydrated while IndexedDB was loading: do not leak the URL
+      if (!vid.isConnected || vid.__trieraHydrateToken !== token) {
+        if (objectUrl && typeof releaseVideoObjectUrl === "function") releaseVideoObjectUrl(objectUrl);
+        return;
       }
+      if (!objectUrl) {
+        showVideoNotice(vid, "Local preview unavailable: this video file is not stored in this browser. Link a hosted path instead.");
+        return;
+      }
+      vid.__trieraObjectUrl = objectUrl;
+      vid.src = objectUrl;
+      return;
+    }
+
+    const resolvedSrc =
+      typeof normalizeVideoResourcePath === "function" ? normalizeVideoResourcePath(rawSrc) : rawSrc;
+    if (!resolvedSrc) {
+      showVideoNotice(vid, "Video unavailable (invalid path or URL).");
+      return;
+    }
+    if (vid.getAttribute("src") !== resolvedSrc) {
+      vid.src = resolvedSrc;
     }
   }
+
+  function hydrateIDBVideoElements(rootEl) {
+    if (!rootEl) return Promise.resolve();
+    const videoEls = Array.from(rootEl.querySelectorAll("video[data-video-src]"));
+    return Promise.all(videoEls.map((vid) => hydrateOneVideo(vid).catch((err) => {
+      console.warn("Video hydrate failed:", err);
+      showVideoNotice(vid, "Video unavailable (could not load source).");
+    })));
+  }
+
+  // Only one video may play (and be audible) at a time
+  document.addEventListener(
+    "play",
+    (evt) => {
+      const playing = evt.target;
+      if (!playing || playing.tagName !== "VIDEO") return;
+      document.querySelectorAll("video").forEach((other) => {
+        if (other !== playing && !other.paused) other.pause();
+      });
+    },
+    true
+  );
+
+  window.addEventListener("pagehide", (evt) => {
+    if (!evt.persisted) releaseVideoElements(document.body);
+  });
 
   function buildUnionCategoryList(activeList, extraValues) {
     const seen = new Set();
@@ -295,7 +385,7 @@
       if (!styles.length) {
         typeSelect.innerHTML = `<option value="">Select Video Style</option>`;
       } else {
-        typeSelect.innerHTML = styles.map((t) => `<option value="${t}">${t}</option>`).join("");
+        typeSelect.innerHTML = styles.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
         if (currentVal && Array.from(typeSelect.options).some((o) => o.value === currentVal)) {
           typeSelect.value = currentVal;
         }
@@ -309,7 +399,7 @@
       if (!domains.length) {
         domainSelect.innerHTML = `<option value="">Select Business Domain</option>`;
       } else {
-        domainSelect.innerHTML = domains.map((d) => `<option value="${d}">${d}</option>`).join("");
+        domainSelect.innerHTML = domains.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
         if (currentVal && Array.from(domainSelect.options).some((o) => o.value === currentVal)) {
           domainSelect.value = currentVal;
         }
@@ -497,19 +587,19 @@
     addresses.forEach((addr, idx) => {
       const roleTag = idx === 0 ? "Headquarter" : `Branch ${idx}`;
       const title = addr.label ? `${addr.label} (${roleTag})` : roleTag;
-      lines.push(`<li><strong>${title}:</strong> ${addr.value}</li>`);
+      lines.push(`<li><strong>${esc(title)}:</strong> ${esc(addr.value)}</li>`);
     });
 
     phones.forEach((ph, idx) => {
       const title = ph.label || (phones.length > 1 ? `Phone ${idx + 1}` : "Phone");
       const hrefVal = String(ph.value || "").replace(/[^\d+]/g, "");
-      const flagPrefix = ph.flag ? `${ph.flag} ` : "";
-      lines.push(`<li><strong>${title}:</strong> ${flagPrefix}<a href="tel:${hrefVal}">${ph.value}</a></li>`);
+      const flagPrefix = ph.flag ? `${esc(ph.flag)} ` : "";
+      lines.push(`<li><strong>${esc(title)}:</strong> ${flagPrefix}<a href="tel:${esc(hrefVal)}">${esc(ph.value)}</a></li>`);
     });
 
     emails.forEach((em, idx) => {
       const title = em.label || (emails.length > 1 ? `Email ${idx + 1}` : "Email");
-      lines.push(`<li><strong>${title}:</strong> <a href="mailto:${em.value}">${em.value}</a></li>`);
+      lines.push(`<li><strong>${esc(title)}:</strong> <a href="mailto:${esc(em.value)}">${esc(em.value)}</a></li>`);
     });
 
     return lines.join("");
@@ -532,7 +622,7 @@
       container.innerHTML = activeChannels
         .map(
           (ch) => `
-          <a href="${ch.url || "#"}" target="_blank" rel="noopener" aria-label="${ch.name}" title="${ch.name}">
+          <a href="${esc(typeof safeExternalUrl === "function" ? safeExternalUrl(ch.url) || "#" : ch.url || "#")}" target="_blank" rel="noopener noreferrer" aria-label="${esc(ch.name)}" title="${esc(ch.name)}">
             ${renderSocialIconHTML(ch)}
           </a>`
         )
@@ -557,6 +647,7 @@
     let visibleCount = Math.min(batchSize, items.length);
     let currentItems = items;
     let observer = null;
+    let lastSignature = null;
 
     const ensureControls = () => {
       let sentinel = document.getElementById(sentinelId);
@@ -593,8 +684,18 @@
       const btn = sentinel.querySelector("[data-lazy-load-more]");
       const revealNextBatch = () => {
         if (visibleCount >= currentItems.length) return;
+        const previousCount = visibleCount;
         visibleCount = Math.min(currentItems.length, visibleCount + batchSize);
-        renderSlice();
+        // Append only the new cards so videos already on screen keep playing
+        const added = currentItems.slice(previousCount, visibleCount);
+        container.insertAdjacentHTML(
+          "beforeend",
+          added.map((item, idx) => renderItemHTML(item, previousCount + idx)).join("")
+        );
+        if (typeof afterBatchRender === "function") {
+          afterBatchRender(container, currentItems.slice(0, visibleCount));
+        }
+        updateSentinel();
       };
 
       if (btn) {
@@ -616,6 +717,7 @@
 
     const renderSlice = () => {
       const slice = currentItems.slice(0, visibleCount);
+      releaseVideoElements(container);
       container.innerHTML = slice.map((item, idx) => renderItemHTML(item, idx)).join("");
       if (typeof afterBatchRender === "function") {
         afterBatchRender(container, slice);
@@ -625,7 +727,16 @@
 
     return {
       update(nextItems, resetBatch = true) {
-        currentItems = Array.isArray(nextItems) ? nextItems : [];
+        const nextList = Array.isArray(nextItems) ? nextItems : [];
+        // Background sync (resetBatch === false) with identical data must not rebuild the DOM,
+        // otherwise a video the visitor is watching would be torn down.
+        let signature = null;
+        try {
+          signature = JSON.stringify(nextList);
+        } catch (e) {}
+        if (!resetBatch && signature !== null && signature === lastSignature) return;
+        lastSignature = signature;
+        currentItems = nextList;
         visibleCount = resetBatch
           ? Math.min(batchSize, currentItems.length)
           : Math.min(currentItems.length, Math.max(visibleCount, Math.min(batchSize, currentItems.length)));
@@ -634,7 +745,7 @@
     };
   }
 
-  function renderLandingArticles() {
+  function renderLandingArticles(resetBatch = true) {
     const grid = document.getElementById("articlesGrid");
     if (!grid || typeof getArticles !== "function") return;
     const articles = getArticles();
@@ -654,15 +765,15 @@
         loadMoreLabel: "Load More Articles",
         renderItemHTML: (a) => `
           <article class="article-card">
-            <a href="article.html?id=${a.id}" class="article-card__media">
-              <img src="${a.image || fallbackImgUrl}" alt="${a.titleEn || ""}" loading="lazy">
+            <a href="article.html?id=${encodeURIComponent(a.id)}" class="article-card__media" tabindex="-1" aria-hidden="true">
+              <img src="${esc(a.image || fallbackImgUrl)}" alt="" loading="lazy">
             </a>
             <div class="article-card__body">
-              <span class="badge">${a.readTime || ""}</span>
-              <h3><a href="article.html?id=${a.id}">${a.titleEn || ""}</a></h3>
-              <p>${a.excerptEn || ""}</p>
+              <span class="badge">${esc(a.readTime || "")}</span>
+              <h3><a href="article.html?id=${encodeURIComponent(a.id)}">${esc(a.titleEn || "")}</a></h3>
+              <p>${esc(a.excerptEn || "")}</p>
               <div class="card-actions">
-                <a href="article.html?id=${a.id}" class="btn btn--ghost btn--sm">Read Article</a>
+                <a href="article.html?id=${encodeURIComponent(a.id)}" class="btn btn--ghost btn--sm" aria-label="Read article: ${esc(a.titleEn || "")}">Read Article</a>
               </div>
             </div>
           </article>`,
@@ -672,7 +783,7 @@
       });
     }
 
-    window.__trieraLandingArticlesLazy.update(listToShow, true);
+    window.__trieraLandingArticlesLazy.update(listToShow, resetBatch === true);
   }
 
   function initLandingVideoShowcase() {
@@ -693,7 +804,7 @@
         const styles = buildUnionCategoryList(getVideoStyles(), videoUsedStyles);
         typeSelect.innerHTML =
           `<option value="all">All Types</option>` +
-          styles.map((t) => `<option value="${t}">${t}</option>`).join("");
+          styles.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
         typeSelect.value = Array.from(typeSelect.options).some((o) => o.value === currentVal)
           ? currentVal
           : "all";
@@ -705,7 +816,7 @@
         const domains = buildUnionCategoryList(getBusinessDomains(), videoUsedDomains);
         domainSelect.innerHTML =
           `<option value="all">All Businesses</option>` +
-          domains.map((d) => `<option value="${d}">${d}</option>`).join("");
+          domains.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
         domainSelect.value = Array.from(domainSelect.options).some((o) => o.value === currentDomain)
           ? currentDomain
           : "all";
@@ -723,15 +834,15 @@
           const styleLabel = v.videoStyle || v.type || "";
           return `
           <article class="video-card">
-            <video class="video-card__player" data-video-src="${v.videoUrl}" controls preload="metadata" playsinline></video>
+            <video class="video-card__player" data-video-src="${esc(v.videoUrl)}" controls preload="metadata" playsinline aria-label="${esc(v.title || "Triera Ads video")}"></video>
             <div class="video-card__body">
               <div class="video-card__meta" style="flex-wrap:wrap;">
-                <span class="badge" style="margin-bottom:0;">${styleLabel}</span>
-                ${v.businessDomain ? `<span class="badge" style="margin-bottom:0; background:var(--bg-alt);">${v.businessDomain}</span>` : ""}
-                <span class="video-card__date">${v.date || ""}</span>
+                <span class="badge" style="margin-bottom:0;">${esc(styleLabel)}</span>
+                ${v.businessDomain ? `<span class="badge" style="margin-bottom:0; background:var(--bg-alt);">${esc(v.businessDomain)}</span>` : ""}
+                <span class="video-card__date">${esc(v.date || "")}</span>
               </div>
-              <h3 style="font-size:1.06rem; margin-bottom:0.35rem;">${v.title}</h3>
-              ${v.description ? `<p class="muted" style="font-size:0.88rem;">${v.description}</p>` : ""}
+              <h3 style="font-size:1.06rem; margin-bottom:0.35rem;">${esc(v.title)}</h3>
+              ${v.description ? `<p class="muted" style="font-size:0.88rem;">${esc(v.description)}</p>` : ""}
             </div>
           </article>`;
         },
@@ -741,7 +852,10 @@
       });
     }
 
-    const renderVideos = () => {
+    // resetBatch === true (filters/reset/initial) restarts at the first batch;
+    // background syncs pass false so loaded batches and playing videos are left alone.
+    const renderVideos = (resetBatch = true) => {
+      resetBatch = resetBatch === true;
       refreshFilterOptions();
       const selectedType = typeSelect ? typeSelect.value : "all";
       const selectedDomain = domainSelect ? domainSelect.value : "all";
@@ -760,36 +874,36 @@
         });
 
       if (filtered.length === 0) {
-        window.__trieraLandingVideosLazy.update([], true);
+        window.__trieraLandingVideosLazy.update([], resetBatch);
         if (emptyEl) emptyEl.style.display = "block";
         return;
       }
 
       if (emptyEl) emptyEl.style.display = "none";
-      window.__trieraLandingVideosLazy.update(filtered, true);
+      window.__trieraLandingVideosLazy.update(filtered, resetBatch);
     };
 
-    if (typeSelect) typeSelect.addEventListener("change", renderVideos);
-    if (domainSelect) domainSelect.addEventListener("change", renderVideos);
+    if (typeSelect) typeSelect.addEventListener("change", () => renderVideos(true));
+    if (domainSelect) domainSelect.addEventListener("change", () => renderVideos(true));
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         if (typeSelect) typeSelect.value = "all";
         if (domainSelect) domainSelect.value = "all";
-        renderVideos();
+        renderVideos(true);
       });
     }
 
     window.refreshLandingVideos = renderVideos;
-    renderVideos();
+    renderVideos(true);
   }
 
   function syncAllDynamicSections() {
     populateBriefProductionTypes();
     renderDynamicFooterSocials();
-    renderLandingArticles();
+    renderLandingArticles(false);
     initImageFallbacks();
     if (typeof window.refreshLandingVideos === "function") {
-      window.refreshLandingVideos();
+      window.refreshLandingVideos(false);
     }
   }
 
@@ -815,4 +929,5 @@
   window.attachCompactFlagSelectBehavior = attachCompactFlagSelectBehavior;
   window.createLazySectionController = createLazySectionController;
   window.hydrateIDBVideoElements = hydrateIDBVideoElements;
+  window.releaseVideoElements = releaseVideoElements;
 })();

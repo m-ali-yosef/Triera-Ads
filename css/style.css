@@ -577,7 +577,8 @@ img, video {
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #0F172A;
-  object-fit: cover;
+  object-fit: contain; /* never crop hosted videos; letterbox instead */
+  display: block;
 }
 
 .video-card__body {

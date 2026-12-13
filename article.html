@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Article — Triera Ads</title>
+  <meta name="description" id="metaDescription" content="Read creative direction and AI video storytelling notes from Triera Ads.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#1B365D">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Triera Ads">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" id="ogTitle" content="Article — Triera Ads">
+  <meta property="og:description" id="ogDescription" content="Read creative direction and AI video storytelling notes from Triera Ads.">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,6 +134,26 @@
 
       const fallbackUrl = typeof FALLBACK_MEDIA_IMAGE !== "undefined" ? FALLBACK_MEDIA_IMAGE : "";
       document.title = `${a.titleEn} — Triera Ads`;
+
+      // Per-article SEO: description, Open Graph and Article JSON-LD (no invented URLs/authors/dates)
+      const seoDesc = (a.excerptEn || a.titleEn || "").slice(0, 160);
+      const setMeta = (elId, value) => {
+        const el = document.getElementById(elId);
+        if (el) el.setAttribute("content", value);
+      };
+      setMeta("metaDescription", seoDesc);
+      setMeta("ogTitle", `${a.titleEn} — Triera Ads`);
+      setMeta("ogDescription", seoDesc);
+      const ld = document.createElement("script");
+      ld.type = "application/ld+json";
+      ld.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: String(a.titleEn || "").slice(0, 110),
+        description: seoDesc,
+        publisher: { "@type": "Organization", name: "Triera Ads" }
+      });
+      document.head.appendChild(ld);
       document.getElementById("artTitle").textContent = a.titleEn;
       document.getElementById("artTitleBreadcrumb").textContent = a.titleEn;
       document.getElementById("artBadge").textContent = a.readTime;
