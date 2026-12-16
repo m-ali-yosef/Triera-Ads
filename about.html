@@ -81,6 +81,7 @@
       font-size: 0.92rem;
       line-height: 1.45;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
     .chat-message.bot {
       background: var(--gold-soft);
@@ -118,6 +119,11 @@
       border-radius: 0.45rem;
       font-weight: 700;
       cursor: pointer;
+    }
+    .chat-input-area button:disabled,
+    .chat-input-area input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
     .benefits-list li {
       margin-bottom: 0.55rem;
@@ -216,7 +222,7 @@
           </div>
 
           <div class="chat-input-area">
-            <input type="text" id="chatInput" placeholder="Type your inquiry here...">
+            <input type="text" id="chatInput" maxlength="1000" placeholder="Type your inquiry here...">
             <button type="button" id="sendBtn">Send</button>
           </div>
         </div>
@@ -257,13 +263,19 @@
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script>
+    const FALLBACK_REPLY =
+      "Our assistant is temporarily unavailable. Please reach out to our customer service team through any of our social channels (such as WhatsApp, Facebook, Messenger, or LinkedIn) or contact options on this page.";
+    const MAX_CHAT_CHARS = 1000;
+    const CHAT_TIMEOUT_MS = 10000;
+
     function appendMessage(text, sender) {
       const chatBox = document.getElementById("chatBox");
+      if (!chatBox) return "";
       const msgDiv = document.createElement("div");
-      const msgId = "msg-" + Date.now() + "-" + Math.random().toString(36).substring(2, 5);
+      const msgId = "msg-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6);
       msgDiv.id = msgId;
-      msgDiv.className = `chat-message ${sender}`;
-      msgDiv.textContent = text;
+      msgDiv.className = `chat-message ${sender === "user" ? "user" : "bot"}`;
+      msgDiv.textContent = String(text || "");
       chatBox.appendChild(msgDiv);
       chatBox.scrollTop = chatBox.scrollHeight;
       return msgId;
@@ -271,36 +283,58 @@
 
     async function handleSendMessage() {
       const chatInput = document.getElementById("chatInput");
-      const text = chatInput.value.trim();
+      const sendBtn = document.getElementById("sendBtn");
+      if (!chatInput || !sendBtn || sendBtn.disabled) return;
+
+      const text = chatInput.value.trim().slice(0, MAX_CHAT_CHARS);
       if (!text) return;
 
+      sendBtn.disabled = true;
+      chatInput.disabled = true;
       appendMessage(text, "user");
       chatInput.value = "";
 
       const loadingId = appendMessage("Drafting response...", "bot");
       const webhookUrl = "https://n8n.3wda.cloud/webhook/05420b03-a672-46ca-bf2c-fff43a71ba7e";
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
 
       try {
         const response = await fetch(webhookUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, chatInput: text, brand: "Triera Ads" })
+          body: JSON.stringify({ message: text, chatInput: text, brand: "Triera Ads" }),
+          signal: controller.signal
         });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
         const data = await response.json();
         const loadingElement = document.getElementById(loadingId);
         if (loadingElement) loadingElement.remove();
-        const botReply =
-          data.output ||
-          data.message ||
-          data.text ||
-          data.response ||
-          (Array.isArray(data) ? data[0].output : null) ||
-          "Welcome to Triera Ads. How can we help you today?";
-        appendMessage(botReply, "bot");
+
+        const hasExplicitError = Boolean(data && !Array.isArray(data) && data.error);
+        const rawReply = hasExplicitError
+          ? ""
+          : data?.output ||
+            data?.message ||
+            data?.text ||
+            data?.response ||
+            (Array.isArray(data) ? data[0]?.output : "");
+
+        const cleanReply = typeof rawReply === "string" ? rawReply.trim() : "";
+        appendMessage(cleanReply || FALLBACK_REPLY, "bot");
       } catch (error) {
         const loadingElement = document.getElementById(loadingId);
         if (loadingElement) loadingElement.remove();
-        appendMessage("Welcome to Triera Ads. How can we help you today?", "bot");
+        appendMessage(FALLBACK_REPLY, "bot");
+      } finally {
+        clearTimeout(timeoutId);
+        sendBtn.disabled = false;
+        chatInput.disabled = false;
+        chatInput.focus();
       }
     }
 
@@ -324,3 +358,6 @@
   </script>
 </body>
 </html>
+```[cite: 18]
+
+تحب نراجع أي حاجة تانية في `about.html` أو نكمل في بقية ملفات المشروع؟
