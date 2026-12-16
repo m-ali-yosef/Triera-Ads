@@ -79,8 +79,7 @@
       padding: 0.75rem 1rem;
       border-radius: 0.55rem;
       font-size: 0.92rem;
-      line-height: 1.45;
-      white-space: pre-wrap;
+      line-height: 1.55;
       overflow-wrap: anywhere;
     }
     .chat-message.bot {
@@ -94,6 +93,9 @@
       color: #FFFFFF;
       align-self: flex-end;
       border-bottom-right-radius: 0.15rem;
+    }
+    .chat-message[dir="rtl"] {
+      font-family: "Nunito", "Segoe UI", Tahoma, sans-serif;
     }
     .chat-input-area {
       display: flex;
@@ -111,6 +113,11 @@
     .chat-input-area input:focus {
       border-color: var(--navy);
     }
+    .chat-input-area input:disabled {
+      background-color: #f3f4f6;
+      color: #6b7280;
+      cursor: not-allowed;
+    }
     .chat-input-area button {
       padding: 0 1.25rem;
       background: var(--navy);
@@ -119,9 +126,9 @@
       border-radius: 0.45rem;
       font-weight: 700;
       cursor: pointer;
+      transition: opacity 0.2s ease, background-color 0.2s ease;
     }
-    .chat-input-area button:disabled,
-    .chat-input-area input:disabled {
+    .chat-input-area button:disabled {
       opacity: 0.55;
       cursor: not-allowed;
     }
@@ -169,11 +176,11 @@
     <a href="about.html" class="is-active">About</a>
   </nav>
 
-<main id="main" class="section">
+  <main id="main" class="section">
     <div class="container">
-<header class="page-hero">
+      <header class="page-hero">
         <span class="badge">Three Arcs • Concept to Screen</span>
-        <h1>Authentic Identity Across Past, Present & Future.</h1>
+        <h1>Authentic Identity Across Past, Present &amp; Future.</h1>
         <p style="width: 100%; max-width: 100%; font-size: 1.0625rem; line-height: 1.75; margin-bottom: 2rem;">
           <strong>Triera Ads</strong> is a strategic creative studio specializing in B2B video ads and turning stories and success narratives into AI films, built on the conviction that every visual work authentically expresses an organization's identity across three dimensions: <strong>the experience of the past, the tools of the present, and the vision for the future</strong>. Because surface appearance alone reflects only the present while true identity emerges through a compelling idea, we draw on <strong>nearly 20 years of experience in Digital Product Management, Business Analysis, and Agile methodologies</strong> to rapidly master your domain, run brainstorming to prioritize your goals, map your customer's user journey, and uncover both <strong>explicit and hidden needs and pain points</strong> before a single frame is generated.
         </p>
@@ -217,14 +224,12 @@
           <h2>Assistant</h2>
           <p class="muted">Triera Ads chat assistant</p>
 
-          <div class="chat-box" id="chatBox">
-            <div class="chat-message bot">Welcome to Triera Ads. How can we help you today?</div>
-          </div>
+          <div class="chat-box" id="chatBox"></div>
 
-          <div class="chat-input-area">
-            <input type="text" id="chatInput" maxlength="1000" placeholder="Type your inquiry here...">
-            <button type="button" id="sendBtn">Send</button>
-          </div>
+          <form class="chat-input-area" id="chatForm" novalidate>
+            <input type="text" id="chatInput" placeholder="Type your inquiry here..." autocomplete="off">
+            <button type="submit" id="sendBtn">Send</button>
+          </form>
         </div>
       </div>
     </div>
@@ -263,101 +268,176 @@
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script>
-    const FALLBACK_REPLY =
-      "Our assistant is temporarily unavailable. Please reach out to our customer service team through any of our social channels (such as WhatsApp, Facebook, Messenger, or LinkedIn) or contact options on this page.";
-    const MAX_CHAT_CHARS = 1000;
-    const CHAT_TIMEOUT_MS = 10000;
+    (function () {
+      const WEBHOOK_URL = "https://n8n.3wda.cloud/webhook/05420b03-a672-46ca-bf2c-fff43a71ba7e";
+      const CHAT_TIMEOUT_MS = 25000;
+      const FALLBACK_REPLY_AR =
+        "مساعدنا غير متاح مؤقتاً. يرجى التواصل مع فريق خدمة العملاء لدينا عبر إحدى قنواتنا على وسائل التواصل الاجتماعي (مثل واتساب، أو فيسبوك، أو ماسنجر، أو لينكد إن) أو من خلال خيارات التواصل المتاحة في هذه الصفحة.";
+      const FALLBACK_REPLY_EN =
+        "Our assistant is temporarily unavailable. Please reach out to our customer service team through any of our social channels (such as WhatsApp, Facebook, Messenger, or LinkedIn) or contact options on this page.";
 
-    function appendMessage(text, sender) {
-      const chatBox = document.getElementById("chatBox");
-      if (!chatBox) return "";
-      const msgDiv = document.createElement("div");
-      const msgId = "msg-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6);
-      msgDiv.id = msgId;
-      msgDiv.className = `chat-message ${sender === "user" ? "user" : "bot"}`;
-      msgDiv.textContent = String(text || "");
-      chatBox.appendChild(msgDiv);
-      chatBox.scrollTop = chatBox.scrollHeight;
-      return msgId;
-    }
+      let isSending = false;
 
-    async function handleSendMessage() {
-      const chatInput = document.getElementById("chatInput");
-      const sendBtn = document.getElementById("sendBtn");
-      if (!chatInput || !sendBtn || sendBtn.disabled) return;
+      function hasArabic(text) {
+        return /[\u0600-\u06FF]/.test(String(text || ""));
+      }
 
-      const text = chatInput.value.trim().slice(0, MAX_CHAT_CHARS);
-      if (!text) return;
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
 
-      sendBtn.disabled = true;
-      chatInput.disabled = true;
-      appendMessage(text, "user");
-      chatInput.value = "";
+      function formatBotMessage(rawText) {
+        const escaped = escapeHtml(String(rawText || "").trim());
+        return escaped
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\r?\n/g, "<br>");
+      }
 
-      const loadingId = appendMessage("Drafting response...", "bot");
-      const webhookUrl = "https://n8n.3wda.cloud/webhook/05420b03-a672-46ca-bf2c-fff43a71ba7e";
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
+      function applyDirection(el, text) {
+        const rtl = hasArabic(text);
+        el.setAttribute("dir", rtl ? "rtl" : "ltr");
+        el.style.textAlign = rtl ? "right" : "left";
+      }
 
-      try {
-        const response = await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, chatInput: text, brand: "Triera Ads" }),
-          signal: controller.signal
-        });
+      function setChatBusy(busy) {
+        isSending = Boolean(busy);
+        const chatInput = document.getElementById("chatInput");
+        const sendBtn = document.getElementById("sendBtn");
+        if (chatInput) {
+          chatInput.disabled = isSending;
+        }
+        if (sendBtn) {
+          sendBtn.disabled = isSending;
+          sendBtn.textContent = isSending ? "Sending..." : "Send";
+        }
+      }
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
+      function appendMessage(text, sender, isFormattedBot = false) {
+        const chatBox = document.getElementById("chatBox");
+        if (!chatBox) return null;
+
+        const msgDiv = document.createElement("div");
+        const msgId = "msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+        msgDiv.id = msgId;
+        msgDiv.className = `chat-message ${sender}`;
+        applyDirection(msgDiv, text);
+
+        if (sender === "bot" && isFormattedBot) {
+          msgDiv.innerHTML = formatBotMessage(text);
+        } else {
+          msgDiv.textContent = text;
         }
 
-        const data = await response.json();
-        const loadingElement = document.getElementById(loadingId);
-        if (loadingElement) loadingElement.remove();
-
-        const hasExplicitError = Boolean(data && !Array.isArray(data) && data.error);
-        const rawReply = hasExplicitError
-          ? ""
-          : data?.output ||
-            data?.message ||
-            data?.text ||
-            data?.response ||
-            (Array.isArray(data) ? data[0]?.output : "");
-
-        const cleanReply = typeof rawReply === "string" ? rawReply.trim() : "";
-        appendMessage(cleanReply || FALLBACK_REPLY, "bot");
-      } catch (error) {
-        const loadingElement = document.getElementById(loadingId);
-        if (loadingElement) loadingElement.remove();
-        appendMessage(FALLBACK_REPLY, "bot");
-      } finally {
-        clearTimeout(timeoutId);
-        sendBtn.disabled = false;
-        chatInput.disabled = false;
-        chatInput.focus();
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return msgId;
       }
-    }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const aboutImg = document.getElementById("aboutHeroImg");
-      if (aboutImg && typeof window.attachImageFallback === "function") {
-        window.attachImageFallback(aboutImg);
-      }
-      const sendBtn = document.getElementById("sendBtn");
-      const chatInput = document.getElementById("chatInput");
-      if (sendBtn) sendBtn.addEventListener("click", handleSendMessage);
-      if (chatInput) {
-        chatInput.addEventListener("keypress", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            handleSendMessage();
+      function extractReplyText(payload, fallbackText) {
+        if (!payload) return fallbackText;
+        const item = Array.isArray(payload) ? payload[0] : payload;
+        if (typeof item === "string" && item.trim()) {
+          return item.trim();
+        }
+        if (item && typeof item === "object") {
+          const candidate =
+            item.output ??
+            item.message ??
+            item.text ??
+            item.response ??
+            item.reply ??
+            item.data?.output ??
+            item.data?.text ??
+            item.data?.message;
+          if (typeof candidate === "string" && candidate.trim()) {
+            return candidate.trim();
           }
-        });
+        }
+        return fallbackText;
       }
-    });
+
+      async function handleSendMessage(event) {
+        if (event) event.preventDefault();
+        if (isSending) return;
+
+        const chatInput = document.getElementById("chatInput");
+        if (!chatInput) return;
+
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        const fallbackReply = hasArabic(text) ? FALLBACK_REPLY_AR : FALLBACK_REPLY_EN;
+
+        setChatBusy(true);
+        appendMessage(text, "user", false);
+        chatInput.value = "";
+
+        const loadingLabel = hasArabic(text) ? "جاري إعداد الرد..." : "Drafting response...";
+        const loadingId = appendMessage(loadingLabel, "bot", false);
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
+
+        try {
+          const response = await fetch(WEBHOOK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: text,
+              chatInput: text,
+              brand: "Triera Ads"
+            }),
+            signal: controller.signal
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const rawBody = await response.text();
+          let parsedData = null;
+          try {
+            parsedData = rawBody ? JSON.parse(rawBody) : null;
+          } catch (_) {
+            parsedData = rawBody;
+          }
+
+          const loadingEl = document.getElementById(loadingId);
+          if (loadingEl) loadingEl.remove();
+
+          const replyText = extractReplyText(parsedData, fallbackReply);
+          appendMessage(replyText, "bot", true);
+        } catch (_error) {
+          const loadingEl = document.getElementById(loadingId);
+          if (loadingEl) loadingEl.remove();
+          appendMessage(fallbackReply, "bot", false);
+        } finally {
+          clearTimeout(timeoutId);
+          setChatBusy(false);
+          const inputAfter = document.getElementById("chatInput");
+          if (inputAfter) inputAfter.focus();
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const aboutImg = document.getElementById("aboutHeroImg");
+        if (aboutImg && typeof window.attachImageFallback === "function") {
+          window.attachImageFallback(aboutImg);
+        }
+
+        appendMessage("Welcome to Triera Ads. How can we help you today?", "bot", false);
+
+        const chatForm = document.getElementById("chatForm");
+        if (chatForm) {
+          chatForm.addEventListener("submit", handleSendMessage);
+        }
+      });
+    })();
   </script>
 </body>
 </html>
-```[cite: 18]
-
-تحب نراجع أي حاجة تانية في `about.html` أو نكمل في بقية ملفات المشروع؟
